@@ -14,11 +14,11 @@ Three people build this in parallel, each with their own coding agent, on three 
 
 ### Stay in your track
 
-| Track    | May edit                                                                                                                                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend | `src/app/**` except `src/app/api/**`, `src/components/**`, `docs/tasks-frontend.md`                                                                                           |
-| Backend  | `prisma/**`, `prisma.config.ts`, `docker-compose.yml`, `src/app/api/**`, `src/lib/queries/**`, `src/lib/db.ts`, `src/lib/pdf.ts`, `src/lib/email.ts`, `docs/tasks-backend.md` |
-| Logic    | `src/lib/analytics.ts`, `src/lib/analytics.test.ts`, `src/lib/llm/**`, `fixtures/llm/**`, `fixtures/lesson/**`, `scripts/**`, `docs/tasks-logic.md`                           |
+| Track    | May edit                                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend | `src/app/**` except `src/app/api/**`, `src/components/**`, `docs/tasks-frontend.md`                                                                     |
+| Backend  | `prisma/**`, `prisma.config.ts`, `src/app/api/**`, `src/lib/queries/**`, `src/lib/db.ts`, `src/lib/pdf.ts`, `src/lib/email.ts`, `docs/tasks-backend.md` |
+| Logic    | `src/lib/analytics.ts`, `src/lib/analytics.test.ts`, `src/lib/llm/**`, `fixtures/llm/**`, `fixtures/lesson/**`, `scripts/**`, `docs/tasks-logic.md`     |
 
 Shared files: `src/lib/schemas.ts`, `src/lib/schemas.test.ts`, `fixtures/views/**`, `package.json`, `package-lock.json`, `.env.example`, `AGENTS.md`, `README.md`, `docs/DESIGN.md`, `docs/VISUAL.md`.
 

@@ -24,7 +24,9 @@ npm run dev
 
 Open http://localhost:3000.
 
-Once the backend foundation lands, setup will also need Docker, to start PostgreSQL, run the migrations and seed the demo data. The backend person adds those commands here.
+That is all you need while `DATA_MOCK=1` in `.env`: in that mode the app is built to show canned data without a database.
+
+The database is hosted on Supabase, so there is nothing to install. To use real data, ask the backend person for the connection string, put it in `.env` as `DATABASE_URL`, and set `DATA_MOCK=0`. The backend person adds the remaining commands (generate the Prisma client, seed) here once the database exists.
 
 ## Commands
 

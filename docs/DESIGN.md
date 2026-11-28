@@ -14,7 +14,8 @@ Colours, spacing and component states are in [VISUAL.md](VISUAL.md). Rules for c
 
 - **In:** one teacher (no login), courses containing ordered lessons, a student roster per course entered by the teacher, PDF or pasted-text upload, multiple-choice quizzes only, rule-based student profiles, feedback to students on their answers, drafted fixes for accepted findings, one lesson run live end to end in the demo.
 - **Stretch, in this order:** teacher-facing review guide that bridges the previous lesson into a new one; exercises per student group; printable one-page lesson brief; student-facing version of the review guide.
-- **Out:** accounts and auth, student dashboard, slide (pptx) parsing, free-text answers, lesson versioning, LMS integration, clustering or any other trained model.
+- **Later, only after the core flow passes the demo script:** teacher login through Supabase Auth. Students keep typing their ID either way. Until then nothing in the code assumes a signed-in user.
+- **Out:** student accounts, student dashboard, slide (pptx) parsing, free-text answers, lesson versioning, LMS integration, clustering or any other trained model.
 - **Wording rule for the UI:** findings are "instructional risk indicators", never a measurement of cognitive load.
 - **Evidence rule for the UI:** show counts ("1 of 2 correct", "18 of 24 answered") next to any band or percentage, because two questions per concept is thin evidence.
 - **Privacy rule:** LLM calls receive class-level numbers and quiz content, never student names.
@@ -67,7 +68,7 @@ Everything below is already installed. Adding a package or a UI component later 
 
 - **App:** Next.js 16.4 (App Router, TypeScript, `src/` folder), React 19, npm.
 - **UI:** Tailwind 4, shadcn/ui (base-nova style, built on Base UI), `lucide-react` icons, Recharts for charts. Components installed in [src/components/ui/](../src/components/ui/): button, dialog, card, badge, input, textarea, label, tabs, table, sheet (the side drawer), progress, sonner (toasts), skeleton. The look is specified in [VISUAL.md](VISUAL.md).
-- **Database:** PostgreSQL through Prisma 7.10, reached only through `DATABASE_URL`. Installed: `prisma`, `@prisma/client`, `@prisma/adapter-pg`, `pg`, plus `dotenv` and `tsx` for the config and seed scripts. Each person runs the database locally from `docker-compose.yml`.
+- **Database:** PostgreSQL through Prisma 7.10, reached only through `DATABASE_URL`. Installed: `prisma`, `@prisma/client`, `@prisma/adapter-pg`, `pg`, plus `dotenv` and `tsx` for the config and seed scripts. The database is hosted on Supabase, used as plain PostgreSQL: one shared development project for all three people, so nobody installs a database. The app talks to it only through Prisma; the Supabase client library is not installed. See "Database on Supabase" under the backend track.
 - **LLM:** Vercel AI SDK 7 (`ai`): `generateText` with `Output.object({ schema })` and Zod schemas. (`generateObject` is deprecated.) Provider packages installed: `@ai-sdk/google`, `@ai-sdk/anthropic`, `@ai-sdk/openai`. See Models.
 - **Validation:** Zod 4.
 - **PDF text:** `unpdf`.
@@ -144,7 +145,7 @@ Each person, and each person's coding agent, edits only their own folders. [AGEN
 
 **Backend**
 
-- `prisma/` (schema, migrations, seed), `prisma.config.ts` and `docker-compose.yml`
+- `prisma/` (schema, migrations, seed) and `prisma.config.ts`
 - `src/app/api/`
 - `src/lib/queries/`, `src/lib/db.ts`, `src/lib/pdf.ts`, `src/lib/email.ts`
 - `docs/tasks-backend.md`
@@ -246,11 +247,26 @@ The database, the seven query functions, the eleven routes, PDF text extraction,
 
 ### Build order
 
-1. Docker Compose, Prisma schema and first migration, query functions returning fixtures, stub versions of all 11 routes (hour 1-3).
+1. Supabase project, Prisma schema and first migration, query functions returning fixtures, stub versions of all 11 routes (hour 1-3).
 2. Real routes and queries in demo order: courses and roster; lesson upload and analysis; findings accept, dismiss and draft; quiz generate, edit, publish and send; identify and responses; insights; results.
 3. Seed script.
 
 Routes call the logic track's LLM functions from the start. Those return fixtures until the logic person switches them to live calls, with no change on the backend side. The insights and results queries call `analytics.ts`, which is complete by hour 8; they come last in demo order.
+
+### Database on Supabase
+
+The backend person creates one free Supabase project for development and owns it.
+
+- **Connection string:** in the project dashboard, press Connect and copy the **Session pooler** string (it ends in port 5432). That one string goes in `DATABASE_URL` and serves both the app and Prisma's migrations. Do not use the "Direct connection" string: on the free plan it only works over IPv6, which many networks lack.
+- **Password:** choose a database password of letters and digits only, so it needs no escaping inside the URL.
+- **Sharing it:** the string contains the password. Send it to the other two privately; it goes in each person's `.env` and nowhere else.
+- **Turn off the Data API:** Supabase also publishes every table through its own web API. This app does not use it, and the roster holds student names and emails, so switch it off in the project's API settings straight after creating the project. Prisma connects to the database directly and is not affected.
+- **One person changes the database:** only the backend person runs `prisma migrate dev` and the seed. The other two run `npx prisma generate` after pulling a schema change, and nothing else.
+- **Everyone sees the same rows.** A course created by one person appears for all three. Say so before re-running the seed or resetting, because it wipes what the others were testing with.
+- **Who needs the string when:** the backend person from hour 1. The frontend and logic people only once they turn `DATA_MOCK` off, from about hour 8.
+- **Tests** run against this shared database, so each test creates its own course and deletes it afterwards.
+
+None of this has been run against a real Supabase project yet; it follows Supabase's Prisma guide as of 28 November 2026. If `prisma migrate dev` fails there, `prisma db push` is an acceptable fallback for a 24-hour build.
 
 ### Data model (`prisma/schema.prisma`)
 
@@ -398,9 +414,11 @@ An "Introduction to Sorting Algorithms" lesson, stored in `fixtures/lesson/`. Th
 
 ## Open point: hosting
 
-The emailed link is built from an `APP_URL` setting, so that address must be reachable from students' phones. Two ways to get there, and because the database is only a `DATABASE_URL`, switching between them needs no code change:
+The database is already hosted, so this is only about where the app runs. The emailed link is built from an `APP_URL` setting, and that address must be reachable from students' phones. Two ways to get there:
 
-- **Default: one laptop.** The app and the Docker PostgreSQL run on one machine; students reach it over the same network or a tunnel.
-- **Hosted.** Deploy the app to a host such as Vercel and point `DATABASE_URL` at a hosted PostgreSQL. Run `prisma migrate deploy` and the seed against it once.
+- **Default: one laptop.** The app runs on one machine, talking to Supabase; students reach it over the same network or a tunnel. No change to the settings.
+- **Deployed.** Deploy the app to a host such as Vercel. A host that runs each request in a short-lived function opens many database connections, so Supabase asks for two strings there: `DATABASE_URL` becomes the **Transaction pooler** string (port 6543, with `?pgbouncer=true` on the end) for the app, and a new `DIRECT_URL` holds the Session pooler string for migrations, with `prisma.config.ts` pointed at `DIRECT_URL`. This is the one hosting choice that needs a small backend change, and it is untested here.
 
-Decide before hour 16, so the hosted route gets a full run of the demo script if it is chosen.
+**Demo data:** before the demo, either re-run the seed on the development project once everyone has stopped testing, or create a second free project for the demo and run `prisma migrate deploy` and the seed against it. The second is safer if people will still be fixing things during rehearsal.
+
+Decide before hour 16, so the deployed route gets a full run of the demo script if it is chosen.
