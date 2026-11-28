@@ -2,7 +2,13 @@
 
 Prep Pilot helps a teacher review a lesson's material, find out what the class already knows, and compare what was predicted to be hard with what students actually struggled on.
 
-This document is the contract for a 24-hour, two-person build. The work is split into a **frontend track** and a **backend track**, one person each, that meet at the shapes in [src/lib/schemas.ts](../src/lib/schemas.ts). Task lists are in [tasks-frontend.md](tasks-frontend.md) and [tasks-backend.md](tasks-backend.md).
+This document is the contract for a 24-hour, three-person build. The work is split into three tracks, one person each, that meet at the shapes in [src/lib/schemas.ts](../src/lib/schemas.ts):
+
+- **Frontend track:** the nine screens. Tasks: [tasks-frontend.md](tasks-frontend.md).
+- **Backend track:** the database, the data each screen reads, and the API routes. Tasks: [tasks-backend.md](tasks-backend.md).
+- **Logic track:** the rules that turn quiz answers into numbers, and the LLM functions. Plain TypeScript with no screens, routes or database. Tasks: [tasks-logic.md](tasks-logic.md).
+
+Colours, spacing and component states are in [VISUAL.md](VISUAL.md). Rules for coding agents are in [AGENTS.md](../AGENTS.md).
 
 ## Scope
 
@@ -57,10 +63,10 @@ flowchart LR
 
 ## Stack
 
-Everything below is already installed. Adding a package or a UI component later changes shared files, so tell the other person first.
+Everything below is already installed. Adding a package or a UI component later changes shared files, so tell the other two people first.
 
 - **App:** Next.js 16.4 (App Router, TypeScript, `src/` folder), React 19, npm.
-- **UI:** Tailwind 4, shadcn/ui (base-nova style, built on Base UI), `lucide-react` icons, Recharts for charts. Components installed in [src/components/ui/](../src/components/ui/): button, dialog, card, badge, input, textarea, label, tabs, table, sheet (the side drawer), progress, sonner (toasts), skeleton.
+- **UI:** Tailwind 4, shadcn/ui (base-nova style, built on Base UI), `lucide-react` icons, Recharts for charts. Components installed in [src/components/ui/](../src/components/ui/): button, dialog, card, badge, input, textarea, label, tabs, table, sheet (the side drawer), progress, sonner (toasts), skeleton. The look is specified in [VISUAL.md](VISUAL.md).
 - **Database:** PostgreSQL through Prisma 7.10, reached only through `DATABASE_URL`. Installed: `prisma`, `@prisma/client`, `@prisma/adapter-pg`, `pg`, plus `dotenv` and `tsx` for the config and seed scripts. Each person runs the database locally from `docker-compose.yml`.
 - **LLM:** Vercel AI SDK 7 (`ai`): `generateText` with `Output.object({ schema })` and Zod schemas. (`generateObject` is deprecated.) Provider packages installed: `@ai-sdk/google`, `@ai-sdk/anthropic`, `@ai-sdk/openai`. See Models.
 - **Validation:** Zod 4.
@@ -77,79 +83,98 @@ This Next.js version turns on Cache Components by default. Two rules follow, bot
 
 [AGENTS.md](../AGENTS.md) tells coding agents to read the Next.js docs bundled in `node_modules/next/dist/docs/` before writing code, because other APIs have changed too.
 
-## How the two tracks meet
+## How the three tracks meet
 
 ```mermaid
 flowchart LR
   subgraph fe [Frontend track]
     Screens[ScreensAndComponents]
-    Analytics[AnalyticsRules]
-  end
-  subgraph contract [Shared contract]
-    Schemas[SchemasFile]
-    ViewFixtures[ViewFixtures]
   end
   subgraph be [Backend track]
     Queries[QueryFunctions]
     Routes[ApiRoutes]
-    Llm[LlmFunctions]
     Db[PrismaAndPostgres]
   end
+  subgraph logic [Logic track]
+    Analytics[AnalyticsRules]
+    Llm[LlmFunctions]
+  end
+  Contract[SchemasAndFixtures]
   Screens -->|"read: one call per screen"| Queries
   Screens -->|"write: fetch"| Routes
-  Queries --> Analytics
   Queries --> Db
   Routes --> Db
-  Routes --> Llm
-  Schemas -.-> Screens
-  Schemas -.-> Queries
-  Schemas -.-> Routes
+  Queries -->|"answers in, numbers out"| Analytics
+  Routes -->|"text and numbers in, checked object out"| Llm
+  Contract -.-> Screens
+  Contract -.-> Queries
+  Contract -.-> Routes
+  Contract -.-> Analytics
+  Contract -.-> Llm
 ```
 
 - **Reads:** each screen makes one call to a query function in `src/lib/queries/`. Pages never import Prisma.
 - **Writes:** screens call the API routes with `fetch`.
-- **Every shape that crosses the line** is a Zod schema in [src/lib/schemas.ts](../src/lib/schemas.ts).
-- **Mock first:** with `DATA_MOCK=1`, every query function returns its file from `fixtures/views/` and every route returns a canned response. The backend replaces these with real ones behind the same signatures, so the frontend never waits.
+- **Logic is called, and calls nothing.** The analytics rules and the LLM functions take plain shapes and return plain shapes. They never import Next.js, Prisma or anything under `src/app/`. Only the backend calls them: the frontend never does.
+- **Every shape that crosses a line** is a Zod schema in [src/lib/schemas.ts](../src/lib/schemas.ts).
+- **Mock first, in two places.** With `DATA_MOCK=1`, every query function returns its file from `fixtures/views/` and every route returns a canned response. With `LLM_MOCK=1`, every LLM function returns its file from `fixtures/llm/`. Real versions replace these behind the same signatures.
+
+### What each track needs from the others
+
+Nobody waits, as long as these four hand-overs land on time.
+
+| Who needs it | What                                                                                              | From     | By     |
+| ------------ | ------------------------------------------------------------------------------------------------- | -------- | ------ |
+| Backend      | The view fixtures, to return in mock mode                                                         | Frontend | Hour 2 |
+| Frontend     | Query functions and routes in mock mode                                                           | Backend  | Hour 3 |
+| Backend      | The five LLM functions in mock mode, and the analytics function names, both with final signatures | Logic    | Hour 3 |
+| Backend      | `analytics.ts` complete and tested                                                                | Logic    | Hour 8 |
+
+The logic track needs nothing from the other two except `schemas.ts`.
 
 ## File ownership
 
-Each person, and each person's Cursor agent, edits only their own folders. The always-applied rule in [.cursor/rules/prep-pilot.mdc](../.cursor/rules/prep-pilot.mdc) enforces this; state your track at the start of each chat.
+Each person, and each person's coding agent, edits only their own folders. [AGENTS.md](../AGENTS.md) carries the same lists for the agents; state your track at the start of each chat.
 
 **Frontend**
 
 - `src/app/` except `src/app/api/`
 - `src/components/`
-- `src/lib/analytics.ts` and its tests
 - `docs/tasks-frontend.md`
 
 **Backend**
 
-- `prisma/` (schema, migrations, seed) and `docker-compose.yml`
+- `prisma/` (schema, migrations, seed), `prisma.config.ts` and `docker-compose.yml`
 - `src/app/api/`
-- `src/lib/queries/`, `src/lib/llm/`, `src/lib/pdf.ts`, `src/lib/email.ts`
-- `fixtures/llm/` and the demo lesson PDF
+- `src/lib/queries/`, `src/lib/db.ts`, `src/lib/pdf.ts`, `src/lib/email.ts`
 - `docs/tasks-backend.md`
 
-**Shared: change only after telling the other person**
+**Logic**
+
+- `src/lib/analytics.ts` and `src/lib/analytics.test.ts`
+- `src/lib/llm/`
+- `fixtures/llm/` and `fixtures/lesson/` (the demo lesson PDF)
+- `scripts/` (the model check)
+- `docs/tasks-logic.md`
+
+**Shared: change only after telling the other two people**
 
 - `src/lib/schemas.ts` and `src/lib/schemas.test.ts`
-- `fixtures/views/`
+- `fixtures/views/` (the frontend person writes these first)
 - `package.json` and the lockfile
-- `.env.example`, `docs/DESIGN.md`, `.cursor/rules/`
-
-The backend imports `analytics.ts` but never edits it; it takes and returns plain shapes from `schemas.ts`, with no database access.
+- `.env.example`, `AGENTS.md`, `README.md`, `docs/DESIGN.md`, `docs/VISUAL.md`
 
 ## Shared contract
 
 ### Contents of `schemas.ts`
 
-The file is drafted and must be read and agreed by both people before splitting.
+The file is drafted and must be read and agreed by all three people before splitting.
 
 1. Enumerations: finding types, mastery bands, lesson status, assessment kind and status, verdicts.
 2. Building blocks: `StudentRef`, `ConceptRef`, `Question`, `QuestionOption`.
-3. LLM output shapes: `LlmAnalysis`, `LlmDraftFix`, `LlmAssessment`, `LlmPreInsights`, `LlmPostInsights`. Used only inside the backend track.
-4. Analytics inputs: `QuizEvidence`, `SectionEvidence`, `AnswerRecord`.
-5. Analytics outputs: `MasteryCell`, `Participation`, `GapGroup`, `CheckIn`, `ClassStats`, `PredictedDifficulty`, `ActualDifficulty`, `DifficultyComparison`, `PrePostChange`, `Misconception`.
+3. LLM output shapes: `LlmAnalysis`, `LlmDraftFix`, `LlmAssessment`, `LlmPreInsights`, `LlmPostInsights`. Produced by the logic track, stored by the backend. The frontend never sees them.
+4. Analytics inputs: `QuizEvidence`, `SectionEvidence`, `AnswerRecord`. Built by the backend from the database.
+5. Analytics outputs: `MasteryCell`, `Participation`, `GapGroup`, `CheckIn`, `ClassStats`, `PredictedDifficulty`, `ActualDifficulty`, `DifficultyComparison`, `PrePostChange`, `Misconception`. Produced by the logic track.
 6. One view shape per screen, listed below.
 7. A request and response shape per API route.
 
@@ -185,7 +210,7 @@ Every failure returns `ApiError` (`{ error }`) with a 4xx or 5xx status.
 | `POST /api/assessments/[id]/responses` | `SubmitResponsesRequest`                                                          | `SubmitResponsesResponse` (the student's feedback)            |
 | `POST /api/lessons/[id]/insights`      | `GenerateInsightsRequest`                                                         | `GenerateInsightsResponse`, also cached                       |
 
-### Rules both sides rely on
+### Rules all three tracks rely on
 
 - **Lesson status** is derived from the lesson's quizzes, not stored: Analysed, Pre-quiz open, Ready to teach, Post-quiz open, Complete.
 - **Numbers are always live.** Every query computes its statistics from current responses.
@@ -200,46 +225,32 @@ Every failure returns `ApiError` (`{ error }`) with a 4xx or 5xx status.
 
 ## Frontend track
 
+All nine screens, the shared components, and the look.
+
 ### Build order
 
-1. View fixtures, app shell, lesson workspace layout and stepper (hour 1-2).
-2. `analytics.ts` with tests. Due by hour 8, because the backend's insights and results queries call it.
+1. View fixtures in `fixtures/views/` (due hour 2, the backend's mock mode returns them).
+2. Theme tokens from [VISUAL.md](VISUAL.md) in `src/app/globals.css`, app shell, lesson workspace layout and stepper.
 3. Screens 1, 2, 3.
 4. Screen 4, then screen 5.
 5. Screens 8 and 9.
 6. Screen 6, then screen 7.
 
-### Rules, no LLM (`src/lib/analytics.ts`)
-
-Pure functions, so they can be unit tested and explained to judges. No clustering or trained model: with about 24 students and a handful of concepts, thresholds are more stable and easier to explain. Every threshold below is a named constant at the top of the file, so it can be tuned in one place.
-
-- **Mastery** per student per concept = share correct: `secure` at 80% or more, `developing` at 50-79%, `gap` below 50%. "I don't know" counts as incorrect. With two questions this is 2, 1 or 0 correct.
-- **Readiness groups** by a student's average share correct across prerequisites: Needs support below 50%, On track 50-79%, Ready to extend 80% or more.
-- **Gap groups** = one group per prerequisite, listing every student with a gap in it. A student can be in several.
-- **Participation** = who on the roster has submitted and who has not. All class rates use those who answered.
-- **Check-in list** before the lesson = students with a gap in two or more prerequisites, plus those who did not answer. After the lesson = students whose pre-quiz gap on a retested prerequisite is still a gap.
-- **Predicted difficulty** per objective = `0.5 * materialRisk + 0.5 * classGapRate`.
-  - `materialRisk` = the highest severity among findings the teacher has not dismissed, in the sections teaching that objective, divided by 3. Zero if there are none.
-  - `classGapRate` = the average gap rate across the prerequisites those sections rely on.
-  - Buckets: low below 0.34, medium 0.34 to 0.66, high 0.67 or more.
-- **Actual difficulty** per objective = share of wrong answers on its post-quiz questions, in the same three buckets.
-- **Verdict** = confirmed when the two buckets match, missed when actual is higher, overestimated when actual is lower.
-- **Weak prerequisites**, retested in the post-quiz = those where at least 25% of answering students had a gap, at most three. If none reach 25%, the one with the highest gap rate.
-- **Pre/post change** = class mastery on each retested prerequisite, pre-quiz vs post-quiz.
-- **Misconceptions** = most-chosen wrong options, by their labels. "I don't know" is reported separately as "not yet learned", not as a misconception.
-
 ### Done means
 
-A screen is done when it works with `DATA_MOCK=1`, shows loading, empty and error states, and its step in the demo script passes.
+A screen is done when it works with `DATA_MOCK=1`, follows VISUAL.md, shows loading, empty and error states, and its step in the demo script passes.
 
 ## Backend track
+
+The database, the seven query functions, the eleven routes, PDF text extraction, email and the seed.
 
 ### Build order
 
 1. Docker Compose, Prisma schema and first migration, query functions returning fixtures, stub versions of all 11 routes (hour 1-3).
-2. Demo lesson PDF, then the model check (see Models).
-3. Real routes and queries in demo order: courses and roster; lesson upload and analysis; findings accept, dismiss and draft; quiz generate, edit, publish and send; identify and responses; insights; results.
-4. Seed script.
+2. Real routes and queries in demo order: courses and roster; lesson upload and analysis; findings accept, dismiss and draft; quiz generate, edit, publish and send; identify and responses; insights; results.
+3. Seed script.
+
+Routes call the logic track's LLM functions from the start. Those return fixtures until the logic person switches them to live calls, with no change on the backend side. The insights and results queries call `analytics.ts`, which is complete by hour 8; they come last in demo order.
 
 ### Data model (`prisma/schema.prisma`)
 
@@ -259,6 +270,47 @@ Students belong to the course, so their results carry from one lesson to the nex
 
 Finding types map one-to-one to the concept brief: `unexplained_concept`, `missing_prerequisite`, `concept_density`, `needs_example`, `abrupt_transition`, `simplify`.
 
+### Seed (`prisma/seed.ts`)
+
+A demo course, a roster of about 24 students, and one finished lesson with pre-quiz and post-quiz responses, as a fallback for the demo. The lesson content comes from the logic track's files in `fixtures/llm/`.
+
+### Done means
+
+A route or query is done when its real output parses against its shape in `schemas.ts`, it has a Vitest test against a seeded database, and the screen that uses it works with `DATA_MOCK` off.
+
+## Logic track
+
+The rules and the LLM functions. Everything here is plain TypeScript checked by `npm test` or by a script, with no Next.js, no database and no screens.
+
+### Build order
+
+1. Demo lesson PDF, then the six files in `fixtures/llm/` written by hand from it.
+2. The five LLM functions in `src/lib/llm/index.ts` with their final signatures, returning the fixtures; and the exported function names of `analytics.ts` with their final signatures (the bodies may throw). Due hour 3, so the backend can call both.
+3. `analytics.ts` with tests. Due hour 8.
+4. Model check (see Models), then live versions of `analyzeMaterial` and `generateAssessment`.
+5. Live versions of `draftFix`, `generatePreInsights` and `generatePostInsights`.
+6. Replace the hand-written fixtures with the chosen model's real outputs.
+
+### Rules, no LLM (`src/lib/analytics.ts`)
+
+Pure functions, so they can be unit tested and explained to judges. No clustering or trained model: with about 24 students and a handful of concepts, thresholds are more stable and easier to explain. Every threshold below is a named constant at the top of the file, so it can be tuned in one place.
+
+- **Mastery** per student per concept = share correct: `secure` at 80% or more, `developing` at 50-79%, `gap` below 50%. "I don't know" counts as incorrect. With two questions this is 2, 1 or 0 correct.
+- **Readiness groups** by a student's average share correct across prerequisites: Needs support below 50%, On track 50-79%, Ready to extend 80% or more.
+- **Gap groups** = one group per prerequisite, listing every student with a gap in it. A student can be in several.
+- **Participation** = who on the roster has submitted and who has not. All class rates use those who answered.
+- **Check-in list** before the lesson = students with a gap in two or more prerequisites, plus those who did not answer. After the lesson = students whose pre-quiz gap on a retested prerequisite is still a gap.
+- **Predicted difficulty** per objective = `0.5 * materialRisk + 0.5 * classGapRate`.
+  - `materialRisk` = the highest severity among findings the teacher has not dismissed, in the sections teaching that objective, divided by 3. Zero if there are none.
+  - `classGapRate` = the average gap rate across the prerequisites those sections rely on.
+  - Buckets: low below 0.34, medium 0.34 to 0.66, high 0.67 or more.
+- **Actual difficulty** per objective = share of wrong answers on its post-quiz questions, in the same three buckets.
+- **Verdict** = confirmed when the two buckets match, missed when actual is higher, overestimated when actual is lower.
+- **Weak prerequisites**, retested in the post-quiz = those where at least 25% of answering students had a gap, at most three. If none reach 25%, the one with the highest gap rate.
+- **Pre/post change** = class mastery on each retested prerequisite, pre-quiz vs post-quiz.
+- **Misconceptions** = most-chosen wrong options, by their labels. "I don't know" is reported separately as "not yet learned", not as a misconception.
+- **Class statistics** = the numbers above with every student name and id removed, as `ClassStats`. This is the only class data an LLM function receives.
+
 ### LLM calls (`src/lib/llm/`)
 
 **Core (5)**
@@ -276,7 +328,7 @@ Finding types map one-to-one to the concept brief: `unexplained_concept`, `missi
 
 For the first lesson in a course there is no class data before the pre-quiz, so the analysis on screen 4 comes from the material alone.
 
-Setting `LLM_MOCK=1` makes each function return a saved file from `fixtures/llm/` (`analysis.json`, `draft-fix.json`, `assessment-pre.json`, `assessment-post.json`, `pre-insights.json`, `post-insights.json`), which gives the demo a fallback if the API fails. Those files are replaced with the chosen model's real outputs once the prompts are settled.
+Setting `LLM_MOCK=1` makes each function return a saved file from `fixtures/llm/` (`analysis.json`, `draft-fix.json`, `assessment-pre.json`, `assessment-post.json`, `pre-insights.json`, `post-insights.json`), which gives the demo a fallback if the API fails. Live output is checked against the same shapes, with one retry on failure.
 
 ### Models
 
@@ -288,40 +340,49 @@ Two settings in `.env`, each written as `provider:model-id` and read in one plac
 Choices, checked 28 Nov 2026 (prices per million tokens, input / output; confirm model IDs and limits at setup):
 
 - **Development, free:** Google Gemini API free tier (Gemini 4 Hydrogen or Gemini 3.8 Flash) for both settings. No card needed. Limits are per project, so each person creates their own key. Free-tier content can be used to improve Google's products, which is acceptable because no student names are sent.
-- **Demo, paid:** a mid-tier model for `LLM_MODEL_STRONG`: Claude Sonnet 5.5 or GPT-6.2 Sol at $2 / $10, or Gemini 4 Carbon ($2 / $10 until 30 Nov, then $4 / $20). Estimated 20 to 30 cents per full lesson run, so $10 to $20 of credit covers the hackathon. The backend person holds this key. `LLM_MODEL_LIGHT` can stay on the free tier.
+- **Demo, paid:** a mid-tier model for `LLM_MODEL_STRONG`: Claude Sonnet 5.5 or GPT-6.2 Sol at $2 / $10, or Gemini 4 Carbon ($2 / $10 until 30 Nov, then $4 / $20). Estimated 20 to 30 cents per full lesson run, so $10 to $20 of credit covers the hackathon. The logic person needs this key for the model check and the demo machine needs it for the demo; pass it on privately, never through the repository. `LLM_MODEL_LIGHT` can stay on the free tier.
 - **Not suitable as the main provider:** Groq's free tier allows 8,000 tokens a minute, too little to analyse a whole PDF in one call; OpenRouter's free models allow 50 requests a day.
 
-**Model check, hour 3-4:** run the sorting PDF through the free Gemini model and one paid model, compare the findings and quiz questions side by side, and set `LLM_MODEL_STRONG` from the result. Check every generated answer key by hand.
+**Model check, hour 3-5:** a script in `scripts/` runs the sorting PDF through the free Gemini model and one paid model. Compare the findings and quiz questions side by side, and set `LLM_MODEL_STRONG` from the result. Check every generated answer key by hand.
 
 ### Demo lesson PDF
 
-An "Introduction to Sorting Algorithms" lesson, stored in `fixtures/lesson/`. The model check, the LLM fixtures and the demo all depend on it, so it is needed by hour 3. It should contain a few deliberate weaknesses for the analysis to find, such as a section that introduces several new ideas at once and a concept used before it is explained.
-
-### Seed (`prisma/seed.ts`)
-
-A demo course, a roster of about 24 students, and one finished lesson with pre-quiz and post-quiz responses, as a fallback for the demo.
+An "Introduction to Sorting Algorithms" lesson, stored in `fixtures/lesson/`. The LLM fixtures, the model check, the seed and the demo all depend on it, so it is the first thing this track produces. It should contain a few deliberate weaknesses for the analysis to find, such as a section that introduces several new ideas at once and a concept used before it is explained.
 
 ### Done means
 
-A route or query is done when its real output parses against its shape in `schemas.ts`, it has a Vitest test against a seeded database, and the screen that uses it works with `DATA_MOCK` off.
+- An analytics function is done when its Vitest cases pass.
+- An LLM function is done when its fixture parses, its live output on the demo lesson parses against its shape, and a person has read that output. For quizzes, that includes checking every answer key.
 
 ## Working together
 
-- **Repository:** local for now, on the `main` branch. Add a private remote that both people can push to before splitting. `.env` is never committed; [.env.example](../.env.example) lists every setting.
+- **Repository:** the GitHub repository at `origin`, on the `main` branch. All three people need push access. `.env` is never committed; [.env.example](../.env.example) lists every setting.
 - **Branches:** one short branch per task, merged into `main` as soon as it passes its check, with no review step. Pull `main` before starting each task.
-- **Dependencies:** all packages and shadcn components are already installed. Adding one later means telling the other person first, because it changes a shared file.
-- **Cursor rule:** one always-applied rule tells every agent to read this document, lists the file ownership above, and forbids edits outside the current person's track.
-- **Formatting:** a committed Prettier config, so two agents do not reformat each other's code. Run `npm run format` before committing.
+- **Dependencies:** all packages and shadcn components are already installed. Adding one later means telling the other two people first, because it changes a shared file.
+- **Agent rules:** [AGENTS.md](../AGENTS.md) tells every coding agent to read this document, lists the file ownership above, and forbids edits outside the current person's track. Cursor and Antigravity both read that file, so it works whichever tool a person uses.
+- **Agent budgets differ.** Two people work in Cursor on a paid plan and one works in Antigravity on a free tier. The logic track is sized for the smallest budget: it has the fewest files, it avoids Next.js 16 and Prisma 7 (where an agent spends requests re-learning changed APIs), its work is checked by `npm test` or a script instead of by clicking through screens, and prompt tuning is mostly a person reading output. If that budget runs out, one of the other two takes a single named task from [tasks-logic.md](tasks-logic.md) after saying so.
+- **Formatting:** a committed Prettier config, so three agents do not reformat each other's code. Run `npm run format` before committing.
 - **Task lists:** one file per track, one owner each, so ticking off work never conflicts.
 - **Setup:** the [README](../README.md) gives the commands for a fresh clone.
-- **Changing the contract:** if a shape in `schemas.ts` is wrong, say so immediately, change the schema and its fixture in one commit, and both pull.
+- **Changing the contract:** if a shape in `schemas.ts` is wrong, say so immediately, change the schema and its fixture in one commit, and everyone pulls.
+- **Rebalancing:** at hours 8 and 16, compare the three task lists. Whoever is furthest ahead takes the next unstarted item from whoever is furthest behind.
 
 ## Timeline
 
-- **0-1, together on one machine:** read `schemas.ts` line by line against the screens and fix it; agree the demo lesson PDF; add the remote. The repository, dependencies and tooling are already in place.
-- **1-3, apart:** frontend writes view fixtures and the app shell; backend sets up the database, mock query functions and stub routes.
-- **3-8:** frontend builds screens and `analytics.ts` on mock data; backend runs the model check, then builds real routes and queries in demo order.
-- **8-16:** connect screens to real data one at a time, in demo order, as each backend piece lands. First full demo run at hour 16.
+- **0-1, together on a call:** read `schemas.ts` line by line against the screens and fix it; agree who takes which track. The repository, dependencies and tooling are already in place.
+- **1-3, apart:**
+  - Frontend: view fixtures, theme and app shell.
+  - Backend: database, mock query functions and stub routes.
+  - Logic: demo lesson PDF, LLM fixtures, LLM functions in mock mode, analytics signatures.
+- **3-8:**
+  - Frontend: screens 1 to 5 on mock data.
+  - Backend: real routes and queries for courses, lesson upload, findings and quizzes.
+  - Logic: `analytics.ts` with tests, the model check, live `analyzeMaterial` and `generateAssessment`.
+- **8-16:** connect screens to real data one at a time, in demo order, as each backend piece lands.
+  - Frontend: screens 8, 9, 6, 7.
+  - Backend: student routes, insights, results, seed.
+  - Logic: the remaining three live LLM functions, then real outputs into `fixtures/llm/`.
+  - First full demo run at hour 16.
 - **16-20:** fix what the demo run exposed; stretch items only if the core flow passes the demo script.
 - **20-24:** polish, demo rehearsal, feature freeze at hour 22.
 
@@ -329,10 +390,11 @@ A route or query is done when its real output parses against its shape in `schem
 
 ## Testing
 
-- **Analytics (frontend):** Vitest with hand-built response sets covering each mastery band, "I don't know" answers, readiness and gap groups, students who did not answer, both check-in lists, each verdict, weak-prerequisite selection, and pre/post change.
-- **Contract (both):** every file in `fixtures/` must parse against its shape in `schemas.ts`. The same shapes validate live LLM output, with one retry on failure.
+- **Analytics (logic):** Vitest with hand-built response sets covering each mastery band, "I don't know" answers, readiness and gap groups, students who did not answer, both check-in lists, each verdict, weak-prerequisite selection, pre/post change, and class statistics containing no student name or id.
+- **LLM functions (logic):** each fixture parses against its shape; live output is checked against the same shape, with one retry on failure.
+- **Contract (all three):** every file in `fixtures/` must parse against its shape in `schemas.ts`.
 - **Routes and queries (backend):** one Vitest test each against a seeded database.
-- **Demo script (both):** create a course, paste the roster, add lesson 1 and upload the sorting PDF, review the analysis, accept a finding and draft its fix, generate and publish the pre-quiz, send the link, two phones open it, enter student IDs and see their feedback, open insights, generate recommendations, publish the post-quiz, open results and next-lesson notes. Run end to end at hours 16 and 22.
+- **Demo script (all three):** create a course, paste the roster, add lesson 1 and upload the sorting PDF, review the analysis, accept a finding and draft its fix, generate and publish the pre-quiz, send the link, two phones open it, enter student IDs and see their feedback, open insights, generate recommendations, publish the post-quiz, open results and next-lesson notes. Run end to end at hours 16 and 22.
 
 ## Open point: hosting
 

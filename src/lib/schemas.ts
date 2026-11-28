@@ -1,11 +1,11 @@
 /**
- * Shared contract between the frontend and backend tracks.
+ * Shared contract between the frontend, backend and logic tracks.
  *
- * Every shape that crosses the line between the two tracks is defined here:
- * what a screen reads (views), what a screen sends and receives (route
- * bodies), and what the analytics rules take and return.
+ * Every shape that crosses a line between tracks is defined here: what a
+ * screen reads (views), what a screen sends and receives (route bodies), what
+ * the analytics rules take and return, and what the LLM functions return.
  *
- * SHARED FILE. Tell the other person before changing it, and change the
+ * SHARED FILE. Tell the other two people before changing it, and change the
  * matching file in fixtures/ in the same commit. See docs/DESIGN.md.
  *
  * Convention: each schema and its inferred type share one name, so
@@ -146,9 +146,10 @@ export type Question = z.infer<typeof Question>;
 // ---------------------------------------------------------------------------
 // 3. LLM outputs
 //
-// Used only inside the backend track (src/lib/llm and fixtures/llm). The LLM
-// never sees database ids, so these refer to concepts by name. The backend
-// may reshape these without affecting the frontend.
+// Returned by the logic track's functions in src/lib/llm (and stored in
+// fixtures/llm), then saved to the database by the backend's routes. The LLM
+// never sees database ids, so these refer to concepts by name. The frontend
+// never sees these shapes.
 // ---------------------------------------------------------------------------
 
 export const LlmAnalysis = z.object({
@@ -238,7 +239,7 @@ export type LlmPostInsights = z.infer<typeof LlmPostInsights>;
 // ---------------------------------------------------------------------------
 // 4. Analytics: inputs
 //
-// src/lib/analytics.ts (frontend track) is pure: it takes these plain shapes
+// src/lib/analytics.ts (logic track) is pure: it takes these plain shapes
 // and returns the outputs in section 5. The backend's query functions build
 // the inputs from the database and call it.
 // ---------------------------------------------------------------------------
