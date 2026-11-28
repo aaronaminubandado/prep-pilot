@@ -1,0 +1,49 @@
+---
+description: Prep Pilot team rules - design document, track ownership, contract and data rules
+alwaysApply: true
+---
+
+# Prep Pilot
+
+Two people build this in parallel, one on the **frontend track** and one on the
+**backend track**. Read `docs/DESIGN.md` before writing code. If the user has
+not said which track this chat is for, ask before editing anything.
+
+## Stay in your track
+
+| Track    | May edit                                                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend | `src/app/**` except `src/app/api/**`, `src/components/**`, `src/lib/analytics.ts` and its tests, `docs/tasks-frontend.md`                |
+| Backend  | `prisma/**`, `docker-compose.yml`, `src/app/api/**`, `src/lib/queries/**`, `src/lib/llm/**`, `src/lib/pdf.ts`, `src/lib/email.ts`, `fixtures/llm/**`, `docs/tasks-backend.md` |
+
+Shared files: `src/lib/schemas.ts`, `fixtures/views/**`, `package.json`,
+`package-lock.json`, `.env.example`, `docs/DESIGN.md`, `.cursor/rules/**`.
+Do not change a shared file, or a file in the other track, without the user
+confirming that the other person has been told. If a task seems to need it,
+stop and say so.
+
+## Contract
+
+- Every shape that crosses between tracks is a Zod schema in `src/lib/schemas.ts`.
+  Import types from there; do not redeclare them.
+- Changing a schema means changing its fixture in `fixtures/` in the same commit.
+  `npm test` checks every fixture against its schema.
+- Pages read through one query function in `src/lib/queries/`. Pages and
+  components never import Prisma. Writes go through `fetch` to `src/app/api/`.
+- `DATA_MOCK=1` and `LLM_MOCK=1` must keep working: they are the demo fallback.
+
+## Data rules
+
+- Never add `"use cache"`. Quiz numbers must be live on every request.
+- A page that reads data or `params` needs a Suspense boundary above it.
+  `src/app/loading.tsx` provides one; do not delete it.
+- LLM calls receive class-level numbers and quiz content, never student names or ids.
+- Statistics come from `src/lib/analytics.ts`. An LLM never calculates a number.
+- UI wording: "instructional risk indicators", not a measurement of cognitive load.
+  Show counts ("1 of 2 correct") next to every band or percentage.
+
+## Before committing
+
+Run `npm run format`, `npm run lint`, `npm run typecheck` and `npm test`.
+Do not add a dependency or a shadcn component without the user confirming the
+other person knows: it changes shared files.
