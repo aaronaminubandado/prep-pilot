@@ -1,0 +1,137 @@
+{
+  "concepts": [
+    {
+      "name": "Arrays and indexing",
+      "kind": "prerequisite"
+    },
+    {
+      "name": "Nested loops",
+      "kind": "prerequisite"
+    },
+    {
+      "name": "Swapping two values",
+      "kind": "prerequisite"
+    },
+    {
+      "name": "Comparing values",
+      "kind": "prerequisite"
+    },
+    {
+      "name": "Bubble sort",
+      "kind": "objective"
+    },
+    {
+      "name": "Selection sort",
+      "kind": "objective"
+    },
+    {
+      "name": "Insertion sort",
+      "kind": "objective"
+    },
+    {
+      "name": "Comparing algorithm efficiency",
+      "kind": "objective"
+    }
+  ],
+  "sections": [
+    {
+      "title": "What sorting means",
+      "text": "Sorting means rearranging the items of a list so that they follow an order, for example from smallest to largest (ascending order). Sorted data is easier to search, to compare and to present: think of a contact list ordered by name or a results table ordered by score. In this lesson every list is stored in an array, and we refer to an item by its index, starting at 0. All three algorithms in this lesson work in the same basic way: they compare two items and move them if they are in the wrong order.",
+      "teaches": [],
+      "reliesOn": ["Arrays and indexing", "Comparing values"],
+      "findings": []
+    },
+    {
+      "title": "Bubble sort",
+      "text": "Bubble sort walks through the array from left to right and compares each pair of neighbours. If the left item is larger than the right one, the two are swapped. After one full pass the largest item has bubbled to the end of the array. The pass is then repeated on the remaining items until no swaps are needed. Because it uses one loop inside another, bubble sort runs in O(n²) time, which makes it slow for long lists. Swapping is done in the usual way, with a temporary variable.",
+      "teaches": ["Bubble sort"],
+      "reliesOn": ["Nested loops", "Swapping two values", "Comparing values"],
+      "findings": [
+        {
+          "type": "unexplained_concept",
+          "severity": 3,
+          "explanation": "The section says bubble sort runs in O(n²) time, but Big-O notation is not introduced until the last section. Students meet the notation with nothing to attach it to.",
+          "suggestion": "Move the sentence to the last section, or add one line here saying what O(n²) means in plain words."
+        },
+        {
+          "type": "needs_example",
+          "severity": 2,
+          "explanation": "A pass is described only in words. Students who are unsure about swapping cannot check their understanding against a trace.",
+          "suggestion": "Add a worked trace of one pass on a four-item array, for example [5, 1, 4, 2], showing the array after each comparison."
+        }
+      ]
+    },
+    {
+      "title": "Selection sort",
+      "text": "Selection sort finds the smallest item in the unsorted part of the array and swaps it with the first unsorted item. The sorted part grows by one item on every pass. It makes at most one swap per pass, so on an array of n items it never needs more than n - 1 swaps. The outer loop marks the position to fill; the inner loop searches the rest of the array for the smallest remaining item and remembers its index.",
+      "teaches": ["Selection sort"],
+      "reliesOn": [
+        "Arrays and indexing",
+        "Nested loops",
+        "Swapping two values"
+      ],
+      "findings": [
+        {
+          "type": "abrupt_transition",
+          "severity": 2,
+          "explanation": "The section starts selection sort without linking it to bubble sort, so the two algorithms are easy to mix up.",
+          "suggestion": "Open with one bridging sentence: bubble sort swaps many times per pass, selection sort looks first and swaps once."
+        }
+      ]
+    },
+    {
+      "title": "Insertion sort",
+      "text": "Insertion sort builds the sorted part one item at a time, the way many people sort playing cards in their hand. It takes the next unsorted item and shifts it left past every larger item until it reaches its place. For example, with [2, 5, 8, 4, 9] and the first three items sorted, 4 moves left past 8 and 5 and stops after 2. If the array is already sorted, nothing needs to shift, so insertion sort finishes after a single walk through the array.",
+      "teaches": ["Insertion sort"],
+      "reliesOn": ["Arrays and indexing", "Nested loops", "Comparing values"],
+      "findings": [
+        {
+          "type": "needs_example",
+          "severity": 1,
+          "explanation": "Only one insertion is shown, and it stops in the middle of the array. Students do not see an item travel all the way to the front.",
+          "suggestion": "Add a second example in which the inserted item is smaller than every item already sorted."
+        },
+        {
+          "type": "simplify",
+          "severity": 2,
+          "explanation": "The playing-cards comparison assumes students have sorted a hand of cards before.",
+          "suggestion": "Replace it with a classroom example, such as lining up by height."
+        }
+      ]
+    },
+    {
+      "title": "Counting comparisons",
+      "text": "To compare the algorithms we count how many comparisons each one makes. Selection sort on n items compares n - 1 pairs on its first pass, n - 2 on the second, and so on down to 1. For 6 items that is 5 + 4 + 3 + 2 + 1 = 15 comparisons, whatever the starting order. Bubble sort makes the same number unless it stops early. Insertion sort depends on the input: few comparisons when the array is nearly sorted, many when it is in reverse order.",
+      "teaches": ["Comparing algorithm efficiency"],
+      "reliesOn": ["Nested loops"],
+      "findings": [
+        {
+          "type": "missing_prerequisite",
+          "severity": 2,
+          "explanation": "Summing 5 + 4 + 3 + 2 + 1 assumes students can work out how often the body of a nested loop runs when the inner loop gets shorter on each pass.",
+          "suggestion": "Recap nested loops with a short count-the-steps exercise before this section."
+        }
+      ]
+    },
+    {
+      "title": "Best case, worst case and Big-O",
+      "text": "The best case is the input on which an algorithm does the least work, and the worst case is the input on which it does the most. Big-O notation describes how the work grows as the input grows: all three algorithms are O(n²) in the worst case, so doubling the input roughly quadruples the work, while insertion sort is O(n) in the best case. A sort is stable if equal items keep their original order, and in-place if it needs no second array. Bubble sort and insertion sort are stable; selection sort is not. All three are in-place.",
+      "teaches": ["Comparing algorithm efficiency"],
+      "reliesOn": ["Nested loops"],
+      "findings": [
+        {
+          "type": "concept_density",
+          "severity": 3,
+          "explanation": "Best case, worst case, Big-O notation, stability and in-place sorting are all introduced within one short section.",
+          "suggestion": "Split the section: keep best case, worst case and Big-O here, and move stability and in-place sorting to a short closing section or the next lesson."
+        },
+        {
+          "type": "simplify",
+          "severity": 1,
+          "explanation": "Stable and in-place are each defined in half a sentence, with no example.",
+          "suggestion": "Show one pair of equal items before and after sorting to make stable concrete."
+        }
+      ]
+    }
+  ]
+}

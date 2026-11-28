@@ -1,0 +1,75 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Length 4691 >>
+stream
+BT /F1 11 Tf 50 750 Td (Introduction to Sorting Algorithms) Tj ET
+BT /F1 11 Tf 50 736 Td ( ) Tj ET
+BT /F1 11 Tf 50 722 Td (Learning objectives) Tj ET
+BT /F1 11 Tf 50 708 Td ( ) Tj ET
+BT /F1 11 Tf 50 694 Td (- Trace bubble sort on a small array and say what one pass guarantees) Tj ET
+BT /F1 11 Tf 50 680 Td (- Trace selection sort and explain how it differs from bubble sort) Tj ET
+BT /F1 11 Tf 50 666 Td (- Trace insertion sort and identify its best-case input) Tj ET
+BT /F1 11 Tf 50 652 Td (- Compare the three algorithms by the number of comparisons they make) Tj ET
+BT /F1 11 Tf 50 638 Td ( ) Tj ET
+BT /F1 11 Tf 50 624 Td (---) Tj ET
+BT /F1 11 Tf 50 610 Td ( ) Tj ET
+BT /F1 11 Tf 50 596 Td (What sorting means) Tj ET
+BT /F1 11 Tf 50 582 Td ( ) Tj ET
+BT /F1 11 Tf 50 568 Td (Sorting means rearranging the items of a list so that they follow an order, for example from smallest to largest \(ascending order\). Sorted data is easier to search, to compare and to present: think of a contact list ordered by name or a results table ordered by score. In this lesson every list is stored in an array, and we refer to an item by its index, starting at 0. All three algorithms in this lesson work in the same basic way: they compare two items and move them if they are in the wrong order.) Tj ET
+BT /F1 11 Tf 50 554 Td ( ) Tj ET
+BT /F1 11 Tf 50 540 Td (---) Tj ET
+BT /F1 11 Tf 50 526 Td ( ) Tj ET
+BT /F1 11 Tf 50 512 Td (Bubble sort) Tj ET
+BT /F1 11 Tf 50 498 Td ( ) Tj ET
+BT /F1 11 Tf 50 484 Td (Bubble sort walks through the array from left to right and compares each pair of neighbours. If the left item is larger than the right one, the two are swapped. After one full pass the largest item has "bubbled" to the end of the array. The pass is then repeated on the remaining items until no swaps are needed. Because it uses one loop inside another, bubble sort runs in O\(n²\) time, which makes it slow for long lists. Swapping is done in the usual way, with a temporary variable.) Tj ET
+BT /F1 11 Tf 50 470 Td ( ) Tj ET
+BT /F1 11 Tf 50 456 Td (---) Tj ET
+BT /F1 11 Tf 50 442 Td ( ) Tj ET
+BT /F1 11 Tf 50 428 Td (Selection sort) Tj ET
+BT /F1 11 Tf 50 414 Td ( ) Tj ET
+BT /F1 11 Tf 50 400 Td (Selection sort finds the smallest item in the unsorted part of the array and swaps it with the first unsorted item. The sorted part grows by one item on every pass. It makes at most one swap per pass, so on an array of n items it never needs more than n - 1 swaps. The outer loop marks the position to fill; the inner loop searches the rest of the array for the smallest remaining item and remembers its index.) Tj ET
+BT /F1 11 Tf 50 386 Td ( ) Tj ET
+BT /F1 11 Tf 50 372 Td (---) Tj ET
+BT /F1 11 Tf 50 358 Td ( ) Tj ET
+BT /F1 11 Tf 50 344 Td (Insertion sort) Tj ET
+BT /F1 11 Tf 50 330 Td ( ) Tj ET
+BT /F1 11 Tf 50 316 Td (Insertion sort builds the sorted part one item at a time, the way many people sort playing cards in their hand. It takes the next unsorted item and shifts it left past every larger item until it reaches its place. For example, with [2, 5, 8, 4, 9] and the first three items sorted, 4 moves left past 8 and 5 and stops after 2. If the array is already sorted, nothing needs to shift, so insertion sort finishes after a single walk through the array.) Tj ET
+BT /F1 11 Tf 50 302 Td ( ) Tj ET
+BT /F1 11 Tf 50 288 Td (---) Tj ET
+BT /F1 11 Tf 50 274 Td ( ) Tj ET
+BT /F1 11 Tf 50 260 Td (Counting comparisons) Tj ET
+BT /F1 11 Tf 50 246 Td ( ) Tj ET
+BT /F1 11 Tf 50 232 Td (To compare the algorithms we count how many comparisons each one makes. Selection sort on n items compares n - 1 pairs on its first pass, n - 2 on the second, and so on down to 1. For 6 items that is 5 + 4 + 3 + 2 + 1 = 15 comparisons, whatever the starting order. Bubble sort makes the same number unless it stops early. Insertion sort depends on the input: few comparisons when the array is nearly sorted, many when it is in reverse order.) Tj ET
+BT /F1 11 Tf 50 218 Td ( ) Tj ET
+BT /F1 11 Tf 50 204 Td (---) Tj ET
+BT /F1 11 Tf 50 190 Td ( ) Tj ET
+BT /F1 11 Tf 50 176 Td (Best case, worst case and Big-O) Tj ET
+BT /F1 11 Tf 50 162 Td ( ) Tj ET
+BT /F1 11 Tf 50 148 Td (The best case is the input on which an algorithm does the least work, and the worst case is the input on which it does the most. Big-O notation describes how the work grows as the input grows: all three algorithms are O\(n²\) in the worst case, so doubling the input roughly quadruples the work, while insertion sort is O\(n\) in the best case. A sort is stable if equal items keep their original order, and in-place if it needs no second array. Bubble sort and insertion sort are stable; selection sort is not. All three are in-place.) Tj ET
+endstream
+endobj
+3 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Contents 2 0 R /Resources << /Font << /F1 1 0 R >> >> >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+5 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000004822 00000 n 
+0000004948 00000 n 
+0000005005 00000 n 
+trailer
+<< /Size 6 /Root 5 0 R >>
+startxref
+5054
+%%EOF

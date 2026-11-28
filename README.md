@@ -10,7 +10,7 @@ Helps a teacher review a lesson's material, find out what the class already know
 
 ## Current state
 
-Scaffold only: the app shows a placeholder page. The database, query functions, API routes, screens, analytics rules and LLM functions are not built yet; they are the first items in the three task lists.
+End-to-end scaffold for the demo flow is in place: Prisma on Supabase, mock and real query/API paths, all nine screens, analytics rules, and LLM fixtures (`LLM_MOCK=1`). Hosting default is one laptop with `APP_URL` reachable on the LAN or a tunnel.
 
 ## Setup
 
@@ -19,25 +19,28 @@ Needs Node 24 or newer and npm.
 ```bash
 npm install
 cp .env.example .env
+npx prisma generate
 npm run dev
 ```
 
 Open http://localhost:3000.
 
-That is all you need while `DATA_MOCK=1` in `.env`: in that mode the app is built to show canned data without a database.
+That is all you need while `DATA_MOCK=1` in `.env`: in that mode the app shows canned data without hitting the database.
 
-The database is hosted on Supabase, so there is nothing to install. To use real data, ask the backend person for the connection string, put it in `.env` as `DATABASE_URL`, and set `DATA_MOCK=0`. The backend person adds the remaining commands (generate the Prisma client, seed) here once the database exists.
+The database is hosted on Supabase. To use real data, ask the backend person for the Session pooler connection string, put it in `.env` as `DATABASE_URL`, set `DATA_MOCK=0`, and run `npx prisma generate`. Only the backend person runs `npx prisma migrate dev` and the seed.
 
 ## Commands
 
-| Command             | What it does                                       |
-| ------------------- | -------------------------------------------------- |
-| `npm run dev`       | Start the app in development mode                  |
-| `npm run build`     | Production build                                   |
-| `npm test`          | Run the tests, including the fixture contract test |
-| `npm run lint`      | ESLint                                             |
-| `npm run typecheck` | TypeScript check without building                  |
-| `npm run format`    | Format every file with Prettier                    |
+| Command                  | What it does                                       |
+| ------------------------ | -------------------------------------------------- |
+| `npm run dev`            | Start the app in development mode                  |
+| `npm run build`          | Production build                                   |
+| `npm test`               | Run the tests, including the fixture contract test |
+| `npm run lint`           | ESLint                                             |
+| `npm run typecheck`      | TypeScript check without building                  |
+| `npm run format`         | Format every file with Prettier                    |
+| `npx prisma generate`    | Generate the Prisma client (after pulling schema)  |
+| `npx prisma migrate dev` | Apply migrations (backend person only)             |
 
 Run format, lint, typecheck and test before committing.
 

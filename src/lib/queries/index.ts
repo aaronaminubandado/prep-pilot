@@ -1,0 +1,520 @@
+import {
+  buildClassStats,
+  computeCheckInsAfter,
+  computeCheckInsBefore,
+  computeDifficultyComparisons,
+  computeActualDifficulty,
+  computeGapGroups,
+  computeMastery,
+  computeMisconceptions,
+  computeNotYetLearned,
+  computeParticipation,
+  computePredictedDifficulty,
+  computePrePostChange,
+  computeReadinessGroups,
+  computeConceptStats,
+  selectWeakPrerequisites,
+} from "@/lib/analytics";
+import { prisma } from "@/lib/db";
+import { deriveLessonStatus } from "@/lib/lesson-status";
+import {
+  AnalysisView,
+  AssessmentKind,
+  CourseView,
+  CoursesView,
+  InsightsView,
+  QuizBuilderView,
+  ResultsView,
+  StudentQuizView,
+  type AnalysisView as AnalysisViewType,
+  type AssessmentKind as AssessmentKindType,
+  type CourseView as CourseViewType,
+  type CoursesView as CoursesViewType,
+  type InsightsView as InsightsViewType,
+  type QuestionOption,
+  type QuizBuilderView as QuizBuilderViewType,
+  type ResultsView as ResultsViewType,
+  type StudentQuizView as StudentQuizViewType,
+} from "@/lib/schemas";
+import { buildQuizEvidence } from "./build-quiz-evidence";
+import { isDataMock, loadViewFixture, notImplemented } from "./load-fixture";
+
+export async function getCourses(): Promise<CoursesViewType> {
+  if (isDataMock()) {
+    return loadViewFixture("courses.json", CoursesView);
+  }
+  const courses = await prisma.course.findMany({
+    orderBy: { createdAt: "desc" },
+    include: { _count: { select: { lessons: true } } },
+  });
+  return CoursesView.parse({
+    courses: courses.map((c) => ({
+      id: c.id,
+      name: c.name,
+      lessonCount: c._count.lessons,
+    })),
+  });
+}
+
+export async function getCourse(courseId: string): Promise<CourseViewType> {
+  if (isDataMock()) {
+    return loadViewFixture("course.json", CourseView);
+  }
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    include: {
+      students: { orderBy: { studentCode: "asc" } },
+      lessons: {
+        orderBy: { order: "asc" },
+        include: { assessments: true },
+      },
+    },
+  });
+  if (!course) throw new Error("Course not found");
+  return CourseView.parse({
+    id: course.id,
+    name: course.name,
+    lessons: course.lessons.map((lesson) => ({
+      id: lesson.id,
+      order: lesson.order,
+      title: lesson.title,
+      status: deriveLessonStatus(lesson.assessments),
+    })),
+    roster: course.students.map((s) => ({
+      id: s.id,
+      studentCode: s.studentCode,
+      name: s.name,
+      email: s.email,
+    })),
+  });
+}
+
+export async function getAnalysisView(
+  lessonId: string,
+): Promise<AnalysisViewType> {
+  if (isDataMock()) {
+    return loadViewFixture("analysis.json", AnalysisView);
+  }
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    include: {
+      course: true,
+      assessments: true,
+      concepts: true,
+      sections: {
+        orderBy: { order: "asc" },
+        include: {
+          findings: true,
+          concepts: { include: { concept: true } },
+        },
+      },
+    },
+  });
+  if (!lesson) throw new Error("Lesson not found");
+
+  const pre = lesson.assessments.find((a) => a.kind === "pre");
+  return AnalysisView.parse({
+    lesson: {
+      id: lesson.id,
+      courseId: lesson.courseId,
+      courseName: lesson.course.name,
+      order: lesson.order,
+      title: lesson.title,
+      status: deriveLessonStatus(lesson.assessments),
+    },
+    objectives: lesson.objectives,
+    sections: lesson.sections.map((section) => {
+      const openFindings = section.findings.filter(
+        (f) => f.teacherStatus !== "dismissed",
+      );
+      const risk = openFindings.reduce(
+        (max, f) => Math.max(max, f.severity),
+        0,
+      );
+      return {
+        id: section.id,
+        order: section.order,
+        title: section.title,
+        text: section.text,
+        risk,
+        teaches: section.concepts
+          .filter((sc) => sc.concept.kind === "objective")
+          .map((sc) => sc.conceptId),
+        reliesOn: section.concepts
+          .filter((sc) => sc.concept.kind === "prerequisite")
+          .map((sc) => sc.conceptId),
+        findings: section.findings.map((f) => ({
+          id: f.id,
+          type: f.type,
+          severity: f.severity,
+          explanation: f.explanation,
+          suggestion: f.suggestion,
+          teacherStatus: f.teacherStatus,
+          draft: f.draft ? f.draft : null,
+        })),
+      };
+    }),
+    concepts: lesson.concepts.map((c) => ({
+      id: c.id,
+      name: c.name,
+      kind: c.kind,
+    })),
+    preQuizId: pre?.id ?? null,
+    reviewGuide: null,
+  });
+}
+
+export async function getQuizBuilderView(
+  lessonId: string,
+  kind: AssessmentKindType,
+): Promise<QuizBuilderViewType> {
+  if (isDataMock()) {
+    const file =
+      kind === "pre" ? "quiz-builder-pre.json" : "quiz-builder-post.json";
+    return loadViewFixture(file, QuizBuilderView);
+  }
+  AssessmentKind.parse(kind);
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    include: {
+      course: { include: { students: true } },
+      assessments: {
+        where: { kind },
+        include: {
+          questions: { include: { concept: true, responses: true } },
+        },
+      },
+    },
+  });
+  if (!lesson) throw new Error("Lesson not found");
+  const allAssessments = await prisma.assessment.findMany({
+    where: { lessonId },
+  });
+  const assessment = lesson.assessments[0] ?? null;
+  const submittedIds = new Set(
+    assessment?.questions.flatMap((q) => q.responses.map((r) => r.studentId)) ??
+      [],
+  );
+  const submitted = lesson.course.students
+    .filter((s) => submittedIds.has(s.id))
+    .map((s) => ({
+      id: s.id,
+      studentCode: s.studentCode,
+      name: s.name,
+    }));
+  const notSubmitted = lesson.course.students
+    .filter((s) => !submittedIds.has(s.id))
+    .map((s) => ({
+      id: s.id,
+      studentCode: s.studentCode,
+      name: s.name,
+    }));
+
+  const appUrl = process.env.APP_URL ?? "http://localhost:3000";
+  return QuizBuilderView.parse({
+    lesson: {
+      id: lesson.id,
+      courseId: lesson.courseId,
+      courseName: lesson.course.name,
+      order: lesson.order,
+      title: lesson.title,
+      status: deriveLessonStatus(allAssessments),
+    },
+    kind,
+    assessment: assessment
+      ? {
+          id: assessment.id,
+          status: assessment.status,
+          questions: assessment.questions.map((q) => ({
+            id: q.id,
+            conceptId: q.conceptId,
+            conceptName: q.concept.name,
+            prompt: q.prompt,
+            options: q.options as QuestionOption[],
+            correctIndex: q.correctIndex,
+          })),
+        }
+      : null,
+    quizUrl:
+      assessment && assessment.status !== "draft"
+        ? `${appUrl}/quiz/${assessment.id}`
+        : null,
+    submitted,
+    notSubmitted,
+  });
+}
+
+export async function getInsightsView(
+  lessonId: string,
+): Promise<InsightsViewType> {
+  if (isDataMock()) {
+    return loadViewFixture("insights.json", InsightsView);
+  }
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    include: {
+      course: true,
+      assessments: true,
+      concepts: true,
+      sections: {
+        include: {
+          findings: true,
+          concepts: true,
+        },
+      },
+      insights: { where: { phase: "pre" } },
+    },
+  });
+  if (!lesson) throw new Error("Lesson not found");
+
+  const pre = await prisma.assessment.findUnique({
+    where: { lessonId_kind: { lessonId, kind: "pre" } },
+    include: {
+      questions: { include: { concept: true, responses: true } },
+      lesson: { include: { course: { include: { students: true } } } },
+    },
+  });
+
+  if (!pre) {
+    return InsightsView.parse({
+      lesson: {
+        id: lesson.id,
+        courseId: lesson.courseId,
+        courseName: lesson.course.name,
+        order: lesson.order,
+        title: lesson.title,
+        status: deriveLessonStatus(lesson.assessments),
+      },
+      participation: {
+        rosterSize: 0,
+        answered: 0,
+        missing: [],
+      },
+      concepts: [],
+      students: [],
+      mastery: [],
+      conceptStats: [],
+      readinessGroups: [],
+      gapGroups: [],
+      checkIns: [],
+      predicted: [],
+      misconceptions: [],
+      notYetLearned: [],
+      recommendations: null,
+    });
+  }
+
+  const evidence = buildQuizEvidence(pre);
+  const sectionEvidence = lesson.sections.map((s) => ({
+    id: s.id,
+    order: s.order,
+    title: s.title,
+    teaches: s.concepts
+      .filter((sc) =>
+        lesson.concepts.find(
+          (c) => c.id === sc.conceptId && c.kind === "objective",
+        ),
+      )
+      .map((sc) => sc.conceptId),
+    reliesOn: s.concepts
+      .filter((sc) =>
+        lesson.concepts.find(
+          (c) => c.id === sc.conceptId && c.kind === "prerequisite",
+        ),
+      )
+      .map((sc) => sc.conceptId),
+    findings: s.findings.map((f) => ({
+      severity: f.severity as 1 | 2 | 3,
+      teacherStatus: f.teacherStatus,
+    })),
+  }));
+
+  const objectives = lesson.concepts.filter((c) => c.kind === "objective");
+  const cached = lesson.insights[0];
+  const payload = cached?.payload as
+    | {
+        recommendations?: InsightsViewType["recommendations"] extends infer R
+          ? R extends { items: infer I }
+            ? I
+            : never
+          : never;
+      }
+    | undefined;
+
+  return InsightsView.parse({
+    lesson: {
+      id: lesson.id,
+      courseId: lesson.courseId,
+      courseName: lesson.course.name,
+      order: lesson.order,
+      title: lesson.title,
+      status: deriveLessonStatus(lesson.assessments),
+    },
+    participation: computeParticipation(evidence),
+    concepts: evidence.concepts,
+    students: evidence.roster.filter((s) =>
+      evidence.answers.some((a) => a.studentId === s.id),
+    ),
+    mastery: computeMastery(evidence),
+    conceptStats: computeConceptStats(evidence),
+    readinessGroups: computeReadinessGroups(evidence),
+    gapGroups: computeGapGroups(evidence),
+    checkIns: computeCheckInsBefore(evidence),
+    predicted: computePredictedDifficulty(
+      sectionEvidence,
+      objectives.map((c) => ({ id: c.id, name: c.name, kind: c.kind })),
+      evidence,
+    ),
+    misconceptions: computeMisconceptions(evidence),
+    notYetLearned: computeNotYetLearned(evidence),
+    recommendations:
+      cached && payload?.recommendations
+        ? {
+            items: payload.recommendations,
+            basedOnResponses: cached.responseCount,
+          }
+        : null,
+  });
+}
+
+export async function getResultsView(
+  lessonId: string,
+): Promise<ResultsViewType> {
+  if (isDataMock()) {
+    return loadViewFixture("results.json", ResultsView);
+  }
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    include: {
+      course: true,
+      assessments: true,
+      concepts: true,
+      sections: {
+        include: { findings: true, concepts: true },
+      },
+      insights: { where: { phase: "post" } },
+    },
+  });
+  if (!lesson) throw new Error("Lesson not found");
+
+  const include = {
+    questions: { include: { concept: true, responses: true } },
+    lesson: { include: { course: { include: { students: true } } } },
+  } as const;
+
+  const pre = await prisma.assessment.findUnique({
+    where: { lessonId_kind: { lessonId, kind: "pre" } },
+    include,
+  });
+  const post = await prisma.assessment.findUnique({
+    where: { lessonId_kind: { lessonId, kind: "post" } },
+    include,
+  });
+
+  if (!pre || !post) {
+    notImplemented("getResultsView without pre and post assessments");
+  }
+
+  const preEvidence = buildQuizEvidence(pre);
+  const postEvidence = buildQuizEvidence(post);
+  const sectionEvidence = lesson.sections.map((s) => ({
+    id: s.id,
+    order: s.order,
+    title: s.title,
+    teaches: s.concepts
+      .filter((sc) =>
+        lesson.concepts.some(
+          (c) => c.id === sc.conceptId && c.kind === "objective",
+        ),
+      )
+      .map((sc) => sc.conceptId),
+    reliesOn: s.concepts
+      .filter((sc) =>
+        lesson.concepts.some(
+          (c) => c.id === sc.conceptId && c.kind === "prerequisite",
+        ),
+      )
+      .map((sc) => sc.conceptId),
+    findings: s.findings.map((f) => ({
+      severity: f.severity as 1 | 2 | 3,
+      teacherStatus: f.teacherStatus,
+    })),
+  }));
+  const objectives = lesson.concepts
+    .filter((c) => c.kind === "objective")
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      kind: c.kind as "objective" | "prerequisite",
+    }));
+  const predicted = computePredictedDifficulty(
+    sectionEvidence,
+    objectives,
+    preEvidence,
+  );
+  const actual = computeActualDifficulty({
+    ...postEvidence,
+    concepts: postEvidence.concepts.filter((c) => c.kind === "objective"),
+  });
+  const weak = selectWeakPrerequisites(preEvidence);
+  const cached = lesson.insights[0];
+
+  return ResultsView.parse({
+    lesson: {
+      id: lesson.id,
+      courseId: lesson.courseId,
+      courseName: lesson.course.name,
+      order: lesson.order,
+      title: lesson.title,
+      status: deriveLessonStatus(lesson.assessments),
+    },
+    participation: computeParticipation(postEvidence),
+    comparisons: computeDifficultyComparisons(predicted, actual),
+    prePostChanges: computePrePostChange(preEvidence, postEvidence, weak),
+    unclosedGaps: computeCheckInsAfter(preEvidence, postEvidence),
+    misconceptions: computeMisconceptions(postEvidence),
+    notYetLearned: computeNotYetLearned(postEvidence),
+    notes:
+      cached && Array.isArray((cached.payload as { notes?: unknown }).notes)
+        ? {
+            items: (
+              cached.payload as {
+                notes: NonNullable<ResultsViewType["notes"]>["items"];
+              }
+            ).notes,
+            basedOnResponses: cached.responseCount,
+          }
+        : null,
+  });
+}
+
+export async function getStudentQuiz(
+  assessmentId: string,
+): Promise<StudentQuizViewType> {
+  if (isDataMock()) {
+    return loadViewFixture("student-quiz.json", StudentQuizView);
+  }
+  const assessment = await prisma.assessment.findUnique({
+    where: { id: assessmentId },
+    include: {
+      questions: { orderBy: { id: "asc" } },
+      lesson: { include: { course: true } },
+    },
+  });
+  if (!assessment) throw new Error("Assessment not found");
+  return StudentQuizView.parse({
+    assessmentId: assessment.id,
+    kind: assessment.kind,
+    status: assessment.status,
+    courseName: assessment.lesson.course.name,
+    lessonTitle: assessment.lesson.title,
+    questions: assessment.questions.map((q) => ({
+      id: q.id,
+      prompt: q.prompt,
+      options: (q.options as QuestionOption[]).map((o) => o.text),
+    })),
+  });
+}
+
+// Re-export for routes that need class stats helpers without circular imports.
+export { buildClassStats };

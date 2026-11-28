@@ -1,0 +1,24 @@
+{
+  "notes": [
+    {
+      "conceptName": "Comparing algorithm efficiency",
+      "likelyCause": "Best case, worst case and Big-O were introduced together in one short section, and the class came in with a gap in nested loops, which counting comparisons depends on.",
+      "change": "Start the next lesson by counting the comparisons for a four-item array by hand, then bring Big-O back as a summary of that count."
+    },
+    {
+      "conceptName": "Insertion sort",
+      "likelyCause": "Harder than predicted. The section has a single worked example in which the item stops mid-array, and many students stopped shifting after one step.",
+      "change": "Trace two more insertions step by step, including one where the item travels all the way to the front, before the next lesson builds on it."
+    },
+    {
+      "conceptName": "Selection sort",
+      "likelyCause": "Students applied bubble sort's neighbour swaps to selection sort, which matches the abrupt transition flagged between the two sections.",
+      "change": "Open with a side-by-side trace of one pass of each algorithm on the same array."
+    },
+    {
+      "conceptName": "Bubble sort",
+      "likelyCause": "Easier than predicted. The plain-words note on O(n²) added after the analysis removed the main obstacle in this section.",
+      "change": "No change needed. Reuse the same trace format when introducing later algorithms."
+    }
+  ]
+}

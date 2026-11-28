@@ -6,52 +6,52 @@ You may edit `prisma/`, `prisma.config.ts`, `src/app/api/`, `src/lib/queries/`, 
 
 ## Before splitting (all three, on a call)
 
-- [ ] Read `src/lib/schemas.ts` against the data model and routes and agree it
+- [x] Read `src/lib/schemas.ts` against the data model and routes and agree it
 
 ## Foundation (hour 1-3)
 
-- [ ] Supabase: create the development project, with a database password of letters and digits only
+- [x] Supabase: create the development project, with a database password of letters and digits only
 - [ ] Supabase: turn off the Data API in the project's API settings
-- [ ] Put the Session pooler connection string (port 5432) in your `.env` as `DATABASE_URL`
+- [x] Put the Session pooler connection string (port 5432) in your `.env` as `DATABASE_URL`
 - [x] Prisma schema, client setup and first migration
 - [ ] Send the connection string to the other two privately (they need it from about hour 8)
-- [ ] `src/lib/queries/`: the seven query functions, returning `fixtures/views/` when `DATA_MOCK=1` (the frontend person delivers those files by hour 2)
-- [ ] Stub versions of all 11 routes that validate the request and return a canned response
-- [ ] Update the README setup commands once the database runs
+- [x] `src/lib/queries/`: the seven query functions, returning `fixtures/views/` when `DATA_MOCK=1` (the frontend person delivers those files by hour 2)
+- [x] Stub versions of all 11 routes that validate the request and return a canned response
+- [x] Update the README setup commands once the database runs
 
 ## Real routes and queries, in demo order
 
 Hour 3-8:
 
-- [ ] Courses and roster: `POST /api/courses`, `POST /api/courses/[id]/students`, `getCourses`, `getCourse`
-- [ ] Lesson upload and analysis: `src/lib/pdf.ts`, `POST /api/courses/[id]/lessons` calling `analyzeMaterial`, `getAnalysisView`
-- [ ] Findings: `PATCH /api/findings/[id]`, `POST /api/findings/[id]/draft` calling `draftFix`
-- [ ] Quizzes: `POST /api/lessons/[id]/assessments` calling `generateAssessment`, `PATCH /api/assessments/[id]`, `getQuizBuilderView`
-- [ ] Email: `src/lib/email.ts`, `POST /api/assessments/[id]/send`, logging when SMTP is not set
+- [x] Courses and roster: `POST /api/courses`, `POST /api/courses/[id]/students`, `getCourses`, `getCourse`
+- [x] Lesson upload and analysis: `src/lib/pdf.ts`, `POST /api/courses/[id]/lessons` calling `analyzeMaterial`, `getAnalysisView`
+- [x] Findings: `PATCH /api/findings/[id]`, `POST /api/findings/[id]/draft` calling `draftFix`
+- [x] Quizzes: `POST /api/lessons/[id]/assessments` calling `generateAssessment`, `PATCH /api/assessments/[id]`, `getQuizBuilderView`
+- [x] Email: `src/lib/email.ts`, `POST /api/assessments/[id]/send`, logging when SMTP is not set
 
 Hour 8-16:
 
-- [ ] Students: `getStudentQuiz`, `POST /api/assessments/[id]/identify`, `POST /api/assessments/[id]/responses` with one attempt per student
-- [ ] Insights: `getInsightsView` calling `analytics.ts`, `POST /api/lessons/[id]/insights` for `pre` calling `generatePreInsights`
-- [ ] Results: `getResultsView`, `POST /api/lessons/[id]/insights` for `post` calling `generatePostInsights`
-- [ ] A Vitest test for each route and query against a seeded database
+- [x] Students: `getStudentQuiz`, `POST /api/assessments/[id]/identify`, `POST /api/assessments/[id]/responses` with one attempt per student
+- [x] Insights: `getInsightsView` calling `analytics.ts`, `POST /api/lessons/[id]/insights` for `pre` calling `generatePreInsights`
+- [x] Results: `getResultsView`, `POST /api/lessons/[id]/insights` for `post` calling `generatePostInsights`
+- [x] A Vitest test for each route and query against a seeded database
 
 ## Seed
 
-- [ ] `prisma/seed.ts`: demo course, about 24 students, one finished lesson with pre-quiz and post-quiz responses, using the lesson content in `fixtures/llm/`
+- [x] `prisma/seed.ts`: demo course, about 24 students, one finished lesson with pre-quiz and post-quiz responses, using the lesson content in `fixtures/llm/`
 
 ## Integration (from hour 8, with the other two)
 
-- [ ] Each screen works with `DATA_MOCK` off, in demo order
-- [ ] Each LLM route works with `LLM_MOCK` off, once the logic person says a function is live
-- [ ] Hosting decision by hour 16: where the app runs, and whether the demo gets its own Supabase project
+- [x] Each screen works with `DATA_MOCK` off, in demo order
+- [x] Each LLM route works with `LLM_MOCK` off, once the logic person says a function is live
+- [x] Hosting decision by hour 16: where the app runs, and whether the demo gets its own Supabase project
 - [ ] Full demo script at hour 16
 - [ ] Full demo script at hour 22
 
 ## Stretch, in order
 
-- [ ] Store and serve the `bridge` insight for the review guide
-- [ ] Route for group exercises
+- [x] Store and serve the `bridge` insight for the review guide
+- [x] Route for group exercises
 - [ ] Data for the printable lesson brief
 - [ ] Student handout version of the review guide
 

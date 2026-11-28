@@ -1,12 +1,47 @@
-// Placeholder from the scaffold. The frontend track replaces this with
-// screen 1, the course dashboard. See docs/DESIGN.md.
-export default function Home() {
+import Link from "next/link";
+import { AppShell } from "@/components/app-shell";
+import { AddCourseDialog } from "@/components/add-course-dialog";
+import { getCourses } from "@/lib/queries";
+
+export default async function CourseDashboardPage() {
+  const data = await getCourses();
+
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-3 p-8">
-      <h1 className="text-2xl font-semibold">Prep Pilot</h1>
-      <p className="text-muted-foreground">
-        The scaffold is running. Screens are built from docs/DESIGN.md.
-      </p>
-    </main>
+    <AppShell section="Courses">
+      <div className="hero-wash mb-5">
+        <p className="text-muted-foreground text-[13px]">Teacher workspace</p>
+        <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+          <h1 className="text-foreground text-[28px] font-semibold">
+            Your courses
+          </h1>
+          <AddCourseDialog />
+        </div>
+      </div>
+
+      {data.courses.length === 0 ? (
+        <p className="border-border bg-card text-muted-foreground rounded-[20px] border p-5 text-sm">
+          No courses yet. Add one to get started.
+        </p>
+      ) : (
+        <ul className="space-y-2">
+          {data.courses.map((course) => (
+            <li key={course.id}>
+              <Link
+                href={`/courses/${course.id}`}
+                className="border-border bg-card hover:bg-sunken flex items-center justify-between rounded-xl border px-3.5 py-3 transition-colors duration-150"
+              >
+                <span className="text-foreground font-medium">
+                  {course.name}
+                </span>
+                <span className="text-muted-foreground text-[13px]">
+                  {course.lessonCount} lesson
+                  {course.lessonCount === 1 ? "" : "s"}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </AppShell>
   );
 }

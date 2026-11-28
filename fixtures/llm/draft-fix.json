@@ -1,0 +1,3 @@
+{
+  "draft": "A note on O(n²): this is shorthand for \"the work grows with the square of the list length\". If a list becomes twice as long, bubble sort has about four times as many comparisons to make. We look at this notation properly in the last section; for now, read it as \"slow on long lists\"."
+}

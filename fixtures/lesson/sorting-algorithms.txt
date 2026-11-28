@@ -1,0 +1,22 @@
+Introduction to Sorting Algorithms
+
+Learning objectives
+- Explain how bubble sort rearranges an array with neighbour swaps
+- Explain how selection sort grows a sorted prefix
+- Trace insertion sort as it shifts items to make room
+- Compare algorithm efficiency using plain comparison counts and Big-O language
+
+What sorting means
+Sorting means rearranging the items of a list so that they follow an order, for example from smallest to largest. Sorted data is easier to search and to present. In this lesson every list is stored in an array, and we refer to an item by its index, starting at 0.
+
+Bubble sort
+Bubble sort walks through the array from left to right and compares each pair of neighbours. If the left item is larger than the right one, the two are swapped. After one full pass the largest item has bubbled to the end. The pass is repeated until no swaps are needed. Because it uses nested loops, bubble sort runs in O(n²) time. Swapping uses a temporary variable.
+
+Selection sort
+Selection sort finds the smallest item in the unsorted part of the array and swaps it with the first unsorted item. The sorted part grows by one item on every pass. The outer loop marks the position to fill; the inner loop searches for the smallest remaining item.
+
+Insertion sort
+Insertion sort builds a sorted prefix. On each step it takes the next unsorted item and shifts larger items one place to the right until the correct slot opens, then inserts the item. Stability means equal items keep their original relative order; in-place means little extra memory is used.
+
+Best case, worst case and Big-O
+Different inputs change how many comparisons an algorithm makes. Best case and worst case describe those extremes. Big-O notation summarises growth: O(n²) means the work grows with the square of the list length. Nested loops are the usual reason a sort is O(n²). Stability and in-place behaviour are also part of choosing an algorithm for a job.

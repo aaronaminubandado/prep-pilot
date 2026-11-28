@@ -6,43 +6,43 @@ You may edit `src/app/` except `src/app/api/`, and `src/components/`. You write 
 
 ## Before splitting (all three, on a call)
 
-- [ ] Read `src/lib/schemas.ts` against the nine screens and agree it
+- [x] Read `src/lib/schemas.ts` against the nine screens and agree it
 
 ## Foundation (hour 1-3)
 
 - [x] `fixtures/views/`: one JSON file per screen, named as in the query function table, passing `npm test` (due hour 2: the backend's mock mode returns them)
-- [ ] Theme: map the tokens at the end of VISUAL.md into `src/app/globals.css`
-- [ ] App shell: canvas, shell, header with the mark and account chip, toasts in the root layout
-- [ ] Lesson workspace layout with the four-step stepper (Analysis, Pre-quiz, Insights, Results)
-- [ ] Status chip component for mastery, readiness, difficulty, verdict and finding severity, always showing its count
+- [x] Theme: map the tokens at the end of VISUAL.md into `src/app/globals.css`
+- [x] App shell: canvas, shell, header with the mark and account chip, toasts in the root layout
+- [x] Lesson workspace layout with the four-step stepper (Analysis, Pre-quiz, Insights, Results)
+- [x] Status chip component for mastery, readiness, difficulty, verdict and finding severity, always showing its count
 
 ## Teacher screens (hour 3-8, on mock data)
 
-- [ ] Screen 1: course dashboard with the add-course dialog
-- [ ] Screen 2: course page with the lesson list and roster panel
-- [ ] Screen 3: new lesson form with upload progress
-- [ ] Screen 4: material analysis with Accept / Dismiss, "Draft this" and prerequisite tick boxes
-- [ ] Screen 5: quiz builder for `pre` and `post`, with edit, delete, publish, send, copy link and the submission list
+- [x] Screen 1: course dashboard with the add-course dialog
+- [x] Screen 2: course page with the lesson list and roster panel
+- [x] Screen 3: new lesson form with upload progress
+- [x] Screen 4: material analysis with Accept / Dismiss, "Draft this" and prerequisite tick boxes
+- [x] Screen 5: quiz builder for `pre` and `post`, with edit, delete, publish, send, copy link and the submission list
 
 ## Student screens (hour 8-16)
 
-- [ ] Screen 8: student ID check
-- [ ] Screen 9: quiz with "I don't know", one attempt, and feedback after submitting
+- [x] Screen 8: student ID check
+- [x] Screen 9: quiz with "I don't know", one attempt, and feedback after submitting
 
 ## Dashboards (hour 8-16)
 
-- [ ] Screen 6: classroom insights, including the student profile drawer and Refresh for stale recommendations
-- [ ] Screen 7: post-lesson results
+- [x] Screen 6: classroom insights, including the student profile drawer and Refresh for stale recommendations
+- [x] Screen 7: post-lesson results
 
 ## Integration (from hour 8, with the backend person)
 
-- [ ] Each screen works with `DATA_MOCK` off, in demo order
+- [x] Each screen works with `DATA_MOCK` off, in demo order
 - [ ] Full demo script at hour 16
 - [ ] Full demo script at hour 22
 
 ## Stretch, in order
 
-- [ ] Review guide panel on screen 4
-- [ ] Group exercises on screen 6
+- [x] Review guide panel on screen 4
+- [x] Group exercises on screen 6
 - [ ] Printable one-page lesson brief
 - [ ] Student handout version of the review guide

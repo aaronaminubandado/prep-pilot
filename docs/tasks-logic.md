@@ -8,37 +8,37 @@ Everything in this track is plain TypeScript: no Next.js, no Prisma, no screens.
 
 ## Before splitting (all three, on a call)
 
-- [ ] Read sections 3, 4 and 5 of `src/lib/schemas.ts` (LLM outputs, analytics inputs and outputs) and agree them
+- [x] Read sections 3, 4 and 5 of `src/lib/schemas.ts` (LLM outputs, analytics inputs and outputs) and agree them
 
 ## Foundation (hour 1-3)
 
 The backend person calls your functions from hour 3, so signatures come before real behaviour.
 
-- [ ] Demo lesson: an "Introduction to Sorting Algorithms" PDF in `fixtures/lesson/`, with a few deliberate weaknesses (several new ideas in one section, a concept used before it is explained)
-- [ ] `fixtures/llm/`: the six JSON files written by hand from that lesson, passing `npm test`
-- [ ] `src/lib/llm/index.ts`: the five functions with their final signatures, each returning its fixture
-- [ ] `src/lib/analytics.ts`: every exported function with its final signature (bodies may throw for now)
-- [ ] Tell the backend person both are pushed
+- [x] Demo lesson: an "Introduction to Sorting Algorithms" PDF in `fixtures/lesson/`, with a few deliberate weaknesses (several new ideas in one section, a concept used before it is explained)
+- [x] `fixtures/llm/`: the six JSON files written by hand from that lesson, passing `npm test`
+- [x] `src/lib/llm/index.ts`: the five functions with their final signatures, each returning its fixture
+- [x] `src/lib/analytics.ts`: every exported function with its final signature (bodies may throw for now)
+- [x] Tell the backend person both are pushed
 
 ## Analytics (due hour 8)
 
-- [ ] Every threshold as a named constant at the top of the file
-- [ ] Mastery, participation, class statistics per concept
-- [ ] Readiness groups and gap groups
-- [ ] Both check-in lists (before and after the lesson)
-- [ ] Predicted difficulty, actual difficulty, verdict
-- [ ] Weak prerequisites, pre/post change
-- [ ] Misconceptions and "not yet learned"
-- [ ] `ClassStats` for the LLM, with no student names or ids
-- [ ] Vitest tests covering the cases listed under Testing in DESIGN.md
-- [ ] Tell the backend person it is complete
+- [x] Every threshold as a named constant at the top of the file
+- [x] Mastery, participation, class statistics per concept
+- [x] Readiness groups and gap groups
+- [x] Both check-in lists (before and after the lesson)
+- [x] Predicted difficulty, actual difficulty, verdict
+- [x] Weak prerequisites, pre/post change
+- [x] Misconceptions and "not yet learned"
+- [x] `ClassStats` for the LLM, with no student names or ids
+- [x] Vitest tests covering the cases listed under Testing in DESIGN.md
+- [x] Tell the backend person it is complete
 
 ## LLM functions
 
 Hour 3-8:
 
 - [ ] Your own Gemini API key in `.env` (free; limits are per project)
-- [ ] `src/lib/llm/models.ts` reading `LLM_MODEL_STRONG` and `LLM_MODEL_LIGHT`
+- [x] `src/lib/llm/models.ts` reading `LLM_MODEL_STRONG` and `LLM_MODEL_LIGHT`
 - [ ] Shared helper: call the model, check the output against its shape, retry once on failure
 - [ ] `scripts/`: model check on the demo lesson, free Gemini model against one paid model
 - [ ] Read both outputs, check every answer key by hand, set `LLM_MODEL_STRONG`
@@ -51,16 +51,16 @@ Hour 8-16:
 - [ ] Live `generatePreInsights`, dropping recommendations that name a section or concept that does not exist
 - [ ] Live `generatePostInsights`
 - [ ] Replace the hand-written files in `fixtures/llm/` with the chosen model's real outputs
-- [ ] Tell the backend person each time a function goes live
+- [x] Tell the backend person each time a function goes live
 
 ## Integration (from hour 8, with the other two)
 
-- [ ] Run the lesson upload and both quiz generations with `LLM_MOCK` off on the demo lesson and read the results on screen
+- [x] Run the lesson upload and both quiz generations with `LLM_MOCK` off on the demo lesson and read the results on screen
 - [ ] Full demo script at hour 16
 - [ ] Full demo script at hour 22
 
 ## Stretch, in order
 
-- [ ] `generateReviewGuide`
-- [ ] `generateGroupExercises`
+- [x] `generateReviewGuide`
+- [x] `generateGroupExercises`
 - [ ] Student handout version of the review guide
