@@ -1,0 +1,324 @@
+{
+  "lesson": {
+    "id": "lesson-sorting",
+    "courseId": "course-algorithms",
+    "courseName": "Introduction to Algorithms",
+    "order": 1,
+    "title": "Introduction to Sorting Algorithms",
+    "status": "post_quiz_open"
+  },
+  "participation": {
+    "rosterSize": 24,
+    "answered": 20,
+    "missing": [
+      {
+        "id": "student-08",
+        "studentCode": "S1008",
+        "name": "Hugo Fernandez"
+      },
+      {
+        "id": "student-15",
+        "studentCode": "S1015",
+        "name": "Olivia Rossi"
+      },
+      {
+        "id": "student-17",
+        "studentCode": "S1017",
+        "name": "Quinn Taylor"
+      },
+      {
+        "id": "student-24",
+        "studentCode": "S1024",
+        "name": "Yusuf Demir"
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "predicted": {
+        "conceptId": "concept-efficiency",
+        "conceptName": "Comparing algorithm efficiency",
+        "sections": [
+          {
+            "id": "section-5",
+            "title": "Counting comparisons"
+          },
+          {
+            "id": "section-6",
+            "title": "Best case, worst case and Big-O"
+          }
+        ],
+        "materialRisk": 1,
+        "classGapRate": 0.4090909090909091,
+        "score": 0.7045454545454546,
+        "bucket": "high"
+      },
+      "actual": {
+        "conceptId": "concept-efficiency",
+        "conceptName": "Comparing algorithm efficiency",
+        "wrong": 28,
+        "total": 40,
+        "wrongRate": 0.7,
+        "bucket": "high"
+      },
+      "verdict": "confirmed"
+    },
+    {
+      "predicted": {
+        "conceptId": "concept-bubble-sort",
+        "conceptName": "Bubble sort",
+        "sections": [
+          {
+            "id": "section-2",
+            "title": "Bubble sort"
+          }
+        ],
+        "materialRisk": 1,
+        "classGapRate": 0.27272727272727276,
+        "score": 0.6363636363636364,
+        "bucket": "medium"
+      },
+      "actual": {
+        "conceptId": "concept-bubble-sort",
+        "conceptName": "Bubble sort",
+        "wrong": 8,
+        "total": 40,
+        "wrongRate": 0.2,
+        "bucket": "low"
+      },
+      "verdict": "overestimated"
+    },
+    {
+      "predicted": {
+        "conceptId": "concept-selection-sort",
+        "conceptName": "Selection sort",
+        "sections": [
+          {
+            "id": "section-3",
+            "title": "Selection sort"
+          }
+        ],
+        "materialRisk": 0.6666666666666666,
+        "classGapRate": 0.28787878787878785,
+        "score": 0.47727272727272724,
+        "bucket": "medium"
+      },
+      "actual": {
+        "conceptId": "concept-selection-sort",
+        "conceptName": "Selection sort",
+        "wrong": 17,
+        "total": 40,
+        "wrongRate": 0.425,
+        "bucket": "medium"
+      },
+      "verdict": "confirmed"
+    },
+    {
+      "predicted": {
+        "conceptId": "concept-insertion-sort",
+        "conceptName": "Insertion sort",
+        "sections": [
+          {
+            "id": "section-4",
+            "title": "Insertion sort"
+          }
+        ],
+        "materialRisk": 0.3333333333333333,
+        "classGapRate": 0.21212121212121213,
+        "score": 0.2727272727272727,
+        "bucket": "low"
+      },
+      "actual": {
+        "conceptId": "concept-insertion-sort",
+        "conceptName": "Insertion sort",
+        "wrong": 22,
+        "total": 40,
+        "wrongRate": 0.55,
+        "bucket": "medium"
+      },
+      "verdict": "missed"
+    }
+  ],
+  "prePostChanges": [
+    {
+      "conceptId": "concept-nested-loops",
+      "conceptName": "Nested loops",
+      "pre": {
+        "answered": 22,
+        "secure": 7,
+        "developing": 6,
+        "gap": 9
+      },
+      "post": {
+        "answered": 20,
+        "secure": 11,
+        "developing": 5,
+        "gap": 4
+      }
+    },
+    {
+      "conceptId": "concept-swapping",
+      "conceptName": "Swapping two values",
+      "pre": {
+        "answered": 22,
+        "secure": 10,
+        "developing": 5,
+        "gap": 7
+      },
+      "post": {
+        "answered": 20,
+        "secure": 13,
+        "developing": 5,
+        "gap": 2
+      }
+    }
+  ],
+  "unclosedGaps": [
+    {
+      "student": {
+        "id": "student-16",
+        "studentCode": "S1016",
+        "name": "Pedro Alves"
+      },
+      "reason": "gap_not_closed",
+      "conceptNames": ["Nested loops", "Swapping two values"]
+    },
+    {
+      "student": {
+        "id": "student-06",
+        "studentCode": "S1006",
+        "name": "Farid Haddad"
+      },
+      "reason": "gap_not_closed",
+      "conceptNames": ["Nested loops"]
+    },
+    {
+      "student": {
+        "id": "student-18",
+        "studentCode": "S1018",
+        "name": "Rania Aziz"
+      },
+      "reason": "gap_not_closed",
+      "conceptNames": ["Nested loops"]
+    },
+    {
+      "student": {
+        "id": "student-21",
+        "studentCode": "S1021",
+        "name": "Uma Reddy"
+      },
+      "reason": "gap_not_closed",
+      "conceptNames": ["Swapping two values"]
+    }
+  ],
+  "misconceptions": [
+    {
+      "label": "Stops shifting after one step",
+      "conceptId": "concept-insertion-sort",
+      "conceptName": "Insertion sort",
+      "questionId": "post-q5",
+      "questionPrompt": "Insertion sort (ascending) has sorted the first three items of [2, 5, 8, 4, 9]. It now inserts 4. What is the array afterwards?",
+      "count": 8,
+      "answered": 20
+    },
+    {
+      "label": "Treats quadratic growth as linear",
+      "conceptId": "concept-efficiency",
+      "conceptName": "Comparing algorithm efficiency",
+      "questionId": "post-q8",
+      "questionPrompt": "An algorithm takes about n² steps on n items. If the input becomes twice as long, the number of steps roughly...",
+      "count": 8,
+      "answered": 20
+    },
+    {
+      "label": "Counts comparisons as swaps",
+      "conceptId": "concept-selection-sort",
+      "conceptName": "Selection sort",
+      "questionId": "post-q4",
+      "questionPrompt": "What is the largest number of swaps selection sort can make on an array of 5 items?",
+      "count": 7,
+      "answered": 20
+    },
+    {
+      "label": "Assumes every pass is full length",
+      "conceptId": "concept-efficiency",
+      "conceptName": "Comparing algorithm efficiency",
+      "questionId": "post-q7",
+      "questionPrompt": "Selection sort is run on an array of 6 items. How many comparisons does it make in total?",
+      "count": 7,
+      "answered": 20
+    },
+    {
+      "label": "Thinks the input order never matters",
+      "conceptId": "concept-insertion-sort",
+      "conceptName": "Insertion sort",
+      "questionId": "post-q6",
+      "questionPrompt": "On which input does insertion sort do the least work?",
+      "count": 6,
+      "answered": 20
+    }
+  ],
+  "notYetLearned": [
+    {
+      "conceptId": "concept-efficiency",
+      "conceptName": "Comparing algorithm efficiency",
+      "count": 5,
+      "answered": 40
+    },
+    {
+      "conceptId": "concept-nested-loops",
+      "conceptName": "Nested loops",
+      "count": 3,
+      "answered": 40
+    },
+    {
+      "conceptId": "concept-bubble-sort",
+      "conceptName": "Bubble sort",
+      "count": 2,
+      "answered": 40
+    },
+    {
+      "conceptId": "concept-selection-sort",
+      "conceptName": "Selection sort",
+      "count": 2,
+      "answered": 40
+    },
+    {
+      "conceptId": "concept-insertion-sort",
+      "conceptName": "Insertion sort",
+      "count": 1,
+      "answered": 40
+    },
+    {
+      "conceptId": "concept-swapping",
+      "conceptName": "Swapping two values",
+      "count": 1,
+      "answered": 40
+    }
+  ],
+  "notes": {
+    "items": [
+      {
+        "conceptName": "Comparing algorithm efficiency",
+        "likelyCause": "Best case, worst case and Big-O were introduced together in one short section, and the class came in with a gap in nested loops, which counting comparisons depends on.",
+        "change": "Start the next lesson by counting the comparisons for a four-item array by hand, then bring Big-O back as a summary of that count."
+      },
+      {
+        "conceptName": "Insertion sort",
+        "likelyCause": "Harder than predicted. The section has a single worked example in which the item stops mid-array, and many students stopped shifting after one step.",
+        "change": "Trace two more insertions step by step, including one where the item travels all the way to the front, before the next lesson builds on it."
+      },
+      {
+        "conceptName": "Selection sort",
+        "likelyCause": "Students applied bubble sort's neighbour swaps to selection sort, which matches the abrupt transition flagged between the two sections.",
+        "change": "Open with a side-by-side trace of one pass of each algorithm on the same array."
+      },
+      {
+        "conceptName": "Bubble sort",
+        "likelyCause": "Easier than predicted. The plain-words note on O(n²) added after the analysis removed the main obstacle in this section.",
+        "change": "No change needed. Reuse the same trace format when introducing later algorithms."
+      }
+    ],
+    "basedOnResponses": 18
+  }
+}

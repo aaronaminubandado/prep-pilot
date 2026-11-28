@@ -1,0 +1,19 @@
+{
+  "courses": [
+    {
+      "id": "course-algorithms",
+      "name": "Introduction to Algorithms",
+      "lessonCount": 2
+    },
+    {
+      "id": "course-data-structures",
+      "name": "Data Structures",
+      "lessonCount": 1
+    },
+    {
+      "id": "course-web-basics",
+      "name": "Web Development Basics",
+      "lessonCount": 0
+    }
+  ]
+}

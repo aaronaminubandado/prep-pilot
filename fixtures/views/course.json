@@ -1,0 +1,164 @@
+{
+  "id": "course-algorithms",
+  "name": "Introduction to Algorithms",
+  "lessons": [
+    {
+      "id": "lesson-sorting",
+      "order": 1,
+      "title": "Introduction to Sorting Algorithms",
+      "status": "post_quiz_open"
+    },
+    {
+      "id": "lesson-merge-sort",
+      "order": 2,
+      "title": "Merge Sort and Divide and Conquer",
+      "status": "analysed"
+    }
+  ],
+  "roster": [
+    {
+      "id": "student-01",
+      "studentCode": "S1001",
+      "name": "Amara Okafor",
+      "email": "amara.okafor@students.example.edu"
+    },
+    {
+      "id": "student-02",
+      "studentCode": "S1002",
+      "name": "Ben Carter",
+      "email": "ben.carter@students.example.edu"
+    },
+    {
+      "id": "student-03",
+      "studentCode": "S1003",
+      "name": "Chloe Dubois",
+      "email": "chloe.dubois@students.example.edu"
+    },
+    {
+      "id": "student-04",
+      "studentCode": "S1004",
+      "name": "Daniel Kim",
+      "email": "daniel.kim@students.example.edu"
+    },
+    {
+      "id": "student-05",
+      "studentCode": "S1005",
+      "name": "Elena Petrova",
+      "email": "elena.petrova@students.example.edu"
+    },
+    {
+      "id": "student-06",
+      "studentCode": "S1006",
+      "name": "Farid Haddad",
+      "email": "farid.haddad@students.example.edu"
+    },
+    {
+      "id": "student-07",
+      "studentCode": "S1007",
+      "name": "Grace Liu",
+      "email": "grace.liu@students.example.edu"
+    },
+    {
+      "id": "student-08",
+      "studentCode": "S1008",
+      "name": "Hugo Fernandez",
+      "email": "hugo.fernandez@students.example.edu"
+    },
+    {
+      "id": "student-09",
+      "studentCode": "S1009",
+      "name": "Isla Murray",
+      "email": "isla.murray@students.example.edu"
+    },
+    {
+      "id": "student-10",
+      "studentCode": "S1010",
+      "name": "Jamal Williams",
+      "email": "jamal.williams@students.example.edu"
+    },
+    {
+      "id": "student-11",
+      "studentCode": "S1011",
+      "name": "Kira Novak",
+      "email": "kira.novak@students.example.edu"
+    },
+    {
+      "id": "student-12",
+      "studentCode": "S1012",
+      "name": "Liam O'Connor",
+      "email": "liam.oconnor@students.example.edu"
+    },
+    {
+      "id": "student-13",
+      "studentCode": "S1013",
+      "name": "Maya Patel",
+      "email": "maya.patel@students.example.edu"
+    },
+    {
+      "id": "student-14",
+      "studentCode": "S1014",
+      "name": "Noah Schmidt",
+      "email": "noah.schmidt@students.example.edu"
+    },
+    {
+      "id": "student-15",
+      "studentCode": "S1015",
+      "name": "Olivia Rossi",
+      "email": "olivia.rossi@students.example.edu"
+    },
+    {
+      "id": "student-16",
+      "studentCode": "S1016",
+      "name": "Pedro Alves",
+      "email": "pedro.alves@students.example.edu"
+    },
+    {
+      "id": "student-17",
+      "studentCode": "S1017",
+      "name": "Quinn Taylor",
+      "email": "quinn.taylor@students.example.edu"
+    },
+    {
+      "id": "student-18",
+      "studentCode": "S1018",
+      "name": "Rania Aziz",
+      "email": "rania.aziz@students.example.edu"
+    },
+    {
+      "id": "student-19",
+      "studentCode": "S1019",
+      "name": "Sofia Jensen",
+      "email": "sofia.jensen@students.example.edu"
+    },
+    {
+      "id": "student-20",
+      "studentCode": "S1020",
+      "name": "Tomas Horvath",
+      "email": "tomas.horvath@students.example.edu"
+    },
+    {
+      "id": "student-21",
+      "studentCode": "S1021",
+      "name": "Uma Reddy",
+      "email": "uma.reddy@students.example.edu"
+    },
+    {
+      "id": "student-22",
+      "studentCode": "S1022",
+      "name": "Victor Nguyen",
+      "email": "victor.nguyen@students.example.edu"
+    },
+    {
+      "id": "student-23",
+      "studentCode": "S1023",
+      "name": "Wen Zhang",
+      "email": "wen.zhang@students.example.edu"
+    },
+    {
+      "id": "student-24",
+      "studentCode": "S1024",
+      "name": "Yusuf Demir",
+      "email": "yusuf.demir@students.example.edu"
+    }
+  ]
+}

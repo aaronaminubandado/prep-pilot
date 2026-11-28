@@ -10,7 +10,7 @@ You may edit `src/app/` except `src/app/api/`, and `src/components/`. You write 
 
 ## Foundation (hour 1-3)
 
-- [ ] `fixtures/views/`: one JSON file per screen, named as in the query function table, passing `npm test` (due hour 2: the backend's mock mode returns them)
+- [x] `fixtures/views/`: one JSON file per screen, named as in the query function table, passing `npm test` (due hour 2: the backend's mock mode returns them)
 - [ ] Theme: map the tokens at the end of VISUAL.md into `src/app/globals.css`
 - [ ] App shell: canvas, shell, header with the mark and account chip, toasts in the root layout
 - [ ] Lesson workspace layout with the four-step stepper (Analysis, Pre-quiz, Insights, Results)

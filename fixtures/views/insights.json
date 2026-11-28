@@ -1,0 +1,1337 @@
+{
+  "lesson": {
+    "id": "lesson-sorting",
+    "courseId": "course-algorithms",
+    "courseName": "Introduction to Algorithms",
+    "order": 1,
+    "title": "Introduction to Sorting Algorithms",
+    "status": "post_quiz_open"
+  },
+  "participation": {
+    "rosterSize": 24,
+    "answered": 22,
+    "missing": [
+      {
+        "id": "student-10",
+        "studentCode": "S1010",
+        "name": "Jamal Williams"
+      },
+      {
+        "id": "student-17",
+        "studentCode": "S1017",
+        "name": "Quinn Taylor"
+      }
+    ]
+  },
+  "concepts": [
+    {
+      "id": "concept-arrays",
+      "name": "Arrays and indexing",
+      "kind": "prerequisite"
+    },
+    {
+      "id": "concept-nested-loops",
+      "name": "Nested loops",
+      "kind": "prerequisite"
+    },
+    {
+      "id": "concept-swapping",
+      "name": "Swapping two values",
+      "kind": "prerequisite"
+    },
+    {
+      "id": "concept-comparing",
+      "name": "Comparing values",
+      "kind": "prerequisite"
+    }
+  ],
+  "students": [
+    {
+      "id": "student-01",
+      "studentCode": "S1001",
+      "name": "Amara Okafor"
+    },
+    {
+      "id": "student-02",
+      "studentCode": "S1002",
+      "name": "Ben Carter"
+    },
+    {
+      "id": "student-03",
+      "studentCode": "S1003",
+      "name": "Chloe Dubois"
+    },
+    {
+      "id": "student-04",
+      "studentCode": "S1004",
+      "name": "Daniel Kim"
+    },
+    {
+      "id": "student-05",
+      "studentCode": "S1005",
+      "name": "Elena Petrova"
+    },
+    {
+      "id": "student-06",
+      "studentCode": "S1006",
+      "name": "Farid Haddad"
+    },
+    {
+      "id": "student-07",
+      "studentCode": "S1007",
+      "name": "Grace Liu"
+    },
+    {
+      "id": "student-08",
+      "studentCode": "S1008",
+      "name": "Hugo Fernandez"
+    },
+    {
+      "id": "student-09",
+      "studentCode": "S1009",
+      "name": "Isla Murray"
+    },
+    {
+      "id": "student-11",
+      "studentCode": "S1011",
+      "name": "Kira Novak"
+    },
+    {
+      "id": "student-12",
+      "studentCode": "S1012",
+      "name": "Liam O'Connor"
+    },
+    {
+      "id": "student-13",
+      "studentCode": "S1013",
+      "name": "Maya Patel"
+    },
+    {
+      "id": "student-14",
+      "studentCode": "S1014",
+      "name": "Noah Schmidt"
+    },
+    {
+      "id": "student-15",
+      "studentCode": "S1015",
+      "name": "Olivia Rossi"
+    },
+    {
+      "id": "student-16",
+      "studentCode": "S1016",
+      "name": "Pedro Alves"
+    },
+    {
+      "id": "student-18",
+      "studentCode": "S1018",
+      "name": "Rania Aziz"
+    },
+    {
+      "id": "student-19",
+      "studentCode": "S1019",
+      "name": "Sofia Jensen"
+    },
+    {
+      "id": "student-20",
+      "studentCode": "S1020",
+      "name": "Tomas Horvath"
+    },
+    {
+      "id": "student-21",
+      "studentCode": "S1021",
+      "name": "Uma Reddy"
+    },
+    {
+      "id": "student-22",
+      "studentCode": "S1022",
+      "name": "Victor Nguyen"
+    },
+    {
+      "id": "student-23",
+      "studentCode": "S1023",
+      "name": "Wen Zhang"
+    },
+    {
+      "id": "student-24",
+      "studentCode": "S1024",
+      "name": "Yusuf Demir"
+    }
+  ],
+  "mastery": [
+    {
+      "studentId": "student-01",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-01",
+      "conceptId": "concept-nested-loops",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-01",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-01",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-02",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-02",
+      "conceptId": "concept-nested-loops",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-02",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-02",
+      "conceptId": "concept-comparing",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-03",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-03",
+      "conceptId": "concept-nested-loops",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-03",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-03",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-04",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-04",
+      "conceptId": "concept-nested-loops",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-04",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-04",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-05",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-05",
+      "conceptId": "concept-nested-loops",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-05",
+      "conceptId": "concept-swapping",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-05",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-06",
+      "conceptId": "concept-arrays",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-06",
+      "conceptId": "concept-nested-loops",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-06",
+      "conceptId": "concept-swapping",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-06",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-07",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-07",
+      "conceptId": "concept-nested-loops",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-07",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-07",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-08",
+      "conceptId": "concept-arrays",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-08",
+      "conceptId": "concept-nested-loops",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-08",
+      "conceptId": "concept-swapping",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-08",
+      "conceptId": "concept-comparing",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-09",
+      "conceptId": "concept-arrays",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-09",
+      "conceptId": "concept-nested-loops",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-09",
+      "conceptId": "concept-swapping",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-09",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-11",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-11",
+      "conceptId": "concept-nested-loops",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-11",
+      "conceptId": "concept-swapping",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-11",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-12",
+      "conceptId": "concept-arrays",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-12",
+      "conceptId": "concept-nested-loops",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-12",
+      "conceptId": "concept-swapping",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-12",
+      "conceptId": "concept-comparing",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-13",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-13",
+      "conceptId": "concept-nested-loops",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-13",
+      "conceptId": "concept-swapping",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-13",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-14",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-14",
+      "conceptId": "concept-nested-loops",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-14",
+      "conceptId": "concept-swapping",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-14",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-15",
+      "conceptId": "concept-arrays",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-15",
+      "conceptId": "concept-nested-loops",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-15",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-15",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-16",
+      "conceptId": "concept-arrays",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-16",
+      "conceptId": "concept-nested-loops",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-16",
+      "conceptId": "concept-swapping",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-16",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-18",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-18",
+      "conceptId": "concept-nested-loops",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-18",
+      "conceptId": "concept-swapping",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-18",
+      "conceptId": "concept-comparing",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-19",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-19",
+      "conceptId": "concept-nested-loops",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-19",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-19",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-20",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-20",
+      "conceptId": "concept-nested-loops",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-20",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-20",
+      "conceptId": "concept-comparing",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-21",
+      "conceptId": "concept-arrays",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-21",
+      "conceptId": "concept-nested-loops",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-21",
+      "conceptId": "concept-swapping",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-21",
+      "conceptId": "concept-comparing",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-22",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-22",
+      "conceptId": "concept-nested-loops",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-22",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-22",
+      "conceptId": "concept-comparing",
+      "correct": 1,
+      "total": 2,
+      "band": "developing"
+    },
+    {
+      "studentId": "student-23",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-23",
+      "conceptId": "concept-nested-loops",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-23",
+      "conceptId": "concept-swapping",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-23",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-24",
+      "conceptId": "concept-arrays",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    },
+    {
+      "studentId": "student-24",
+      "conceptId": "concept-nested-loops",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-24",
+      "conceptId": "concept-swapping",
+      "correct": 0,
+      "total": 2,
+      "band": "gap"
+    },
+    {
+      "studentId": "student-24",
+      "conceptId": "concept-comparing",
+      "correct": 2,
+      "total": 2,
+      "band": "secure"
+    }
+  ],
+  "conceptStats": [
+    {
+      "conceptId": "concept-arrays",
+      "conceptName": "Arrays and indexing",
+      "kind": "prerequisite",
+      "answered": 22,
+      "secure": 15,
+      "developing": 4,
+      "gap": 3,
+      "gapRate": 0.13636363636363635
+    },
+    {
+      "conceptId": "concept-nested-loops",
+      "conceptName": "Nested loops",
+      "kind": "prerequisite",
+      "answered": 22,
+      "secure": 7,
+      "developing": 6,
+      "gap": 9,
+      "gapRate": 0.4090909090909091
+    },
+    {
+      "conceptId": "concept-swapping",
+      "conceptName": "Swapping two values",
+      "kind": "prerequisite",
+      "answered": 22,
+      "secure": 10,
+      "developing": 5,
+      "gap": 7,
+      "gapRate": 0.3181818181818182
+    },
+    {
+      "conceptId": "concept-comparing",
+      "conceptName": "Comparing values",
+      "kind": "prerequisite",
+      "answered": 22,
+      "secure": 15,
+      "developing": 5,
+      "gap": 2,
+      "gapRate": 0.09090909090909091
+    }
+  ],
+  "readinessGroups": [
+    {
+      "group": "needs_support",
+      "students": [
+        {
+          "id": "student-06",
+          "studentCode": "S1006",
+          "name": "Farid Haddad"
+        },
+        {
+          "id": "student-08",
+          "studentCode": "S1008",
+          "name": "Hugo Fernandez"
+        },
+        {
+          "id": "student-12",
+          "studentCode": "S1012",
+          "name": "Liam O'Connor"
+        },
+        {
+          "id": "student-16",
+          "studentCode": "S1016",
+          "name": "Pedro Alves"
+        },
+        {
+          "id": "student-18",
+          "studentCode": "S1018",
+          "name": "Rania Aziz"
+        },
+        {
+          "id": "student-21",
+          "studentCode": "S1021",
+          "name": "Uma Reddy"
+        }
+      ]
+    },
+    {
+      "group": "on_track",
+      "students": [
+        {
+          "id": "student-02",
+          "studentCode": "S1002",
+          "name": "Ben Carter"
+        },
+        {
+          "id": "student-03",
+          "studentCode": "S1003",
+          "name": "Chloe Dubois"
+        },
+        {
+          "id": "student-05",
+          "studentCode": "S1005",
+          "name": "Elena Petrova"
+        },
+        {
+          "id": "student-09",
+          "studentCode": "S1009",
+          "name": "Isla Murray"
+        },
+        {
+          "id": "student-11",
+          "studentCode": "S1011",
+          "name": "Kira Novak"
+        },
+        {
+          "id": "student-14",
+          "studentCode": "S1014",
+          "name": "Noah Schmidt"
+        },
+        {
+          "id": "student-15",
+          "studentCode": "S1015",
+          "name": "Olivia Rossi"
+        },
+        {
+          "id": "student-20",
+          "studentCode": "S1020",
+          "name": "Tomas Horvath"
+        },
+        {
+          "id": "student-24",
+          "studentCode": "S1024",
+          "name": "Yusuf Demir"
+        }
+      ]
+    },
+    {
+      "group": "ready_to_extend",
+      "students": [
+        {
+          "id": "student-01",
+          "studentCode": "S1001",
+          "name": "Amara Okafor"
+        },
+        {
+          "id": "student-04",
+          "studentCode": "S1004",
+          "name": "Daniel Kim"
+        },
+        {
+          "id": "student-07",
+          "studentCode": "S1007",
+          "name": "Grace Liu"
+        },
+        {
+          "id": "student-13",
+          "studentCode": "S1013",
+          "name": "Maya Patel"
+        },
+        {
+          "id": "student-19",
+          "studentCode": "S1019",
+          "name": "Sofia Jensen"
+        },
+        {
+          "id": "student-22",
+          "studentCode": "S1022",
+          "name": "Victor Nguyen"
+        },
+        {
+          "id": "student-23",
+          "studentCode": "S1023",
+          "name": "Wen Zhang"
+        }
+      ]
+    }
+  ],
+  "gapGroups": [
+    {
+      "conceptId": "concept-arrays",
+      "conceptName": "Arrays and indexing",
+      "students": [
+        {
+          "id": "student-08",
+          "studentCode": "S1008",
+          "name": "Hugo Fernandez"
+        },
+        {
+          "id": "student-16",
+          "studentCode": "S1016",
+          "name": "Pedro Alves"
+        },
+        {
+          "id": "student-21",
+          "studentCode": "S1021",
+          "name": "Uma Reddy"
+        }
+      ]
+    },
+    {
+      "conceptId": "concept-nested-loops",
+      "conceptName": "Nested loops",
+      "students": [
+        {
+          "id": "student-03",
+          "studentCode": "S1003",
+          "name": "Chloe Dubois"
+        },
+        {
+          "id": "student-06",
+          "studentCode": "S1006",
+          "name": "Farid Haddad"
+        },
+        {
+          "id": "student-08",
+          "studentCode": "S1008",
+          "name": "Hugo Fernandez"
+        },
+        {
+          "id": "student-11",
+          "studentCode": "S1011",
+          "name": "Kira Novak"
+        },
+        {
+          "id": "student-12",
+          "studentCode": "S1012",
+          "name": "Liam O'Connor"
+        },
+        {
+          "id": "student-16",
+          "studentCode": "S1016",
+          "name": "Pedro Alves"
+        },
+        {
+          "id": "student-18",
+          "studentCode": "S1018",
+          "name": "Rania Aziz"
+        },
+        {
+          "id": "student-20",
+          "studentCode": "S1020",
+          "name": "Tomas Horvath"
+        },
+        {
+          "id": "student-24",
+          "studentCode": "S1024",
+          "name": "Yusuf Demir"
+        }
+      ]
+    },
+    {
+      "conceptId": "concept-swapping",
+      "conceptName": "Swapping two values",
+      "students": [
+        {
+          "id": "student-06",
+          "studentCode": "S1006",
+          "name": "Farid Haddad"
+        },
+        {
+          "id": "student-12",
+          "studentCode": "S1012",
+          "name": "Liam O'Connor"
+        },
+        {
+          "id": "student-14",
+          "studentCode": "S1014",
+          "name": "Noah Schmidt"
+        },
+        {
+          "id": "student-16",
+          "studentCode": "S1016",
+          "name": "Pedro Alves"
+        },
+        {
+          "id": "student-18",
+          "studentCode": "S1018",
+          "name": "Rania Aziz"
+        },
+        {
+          "id": "student-21",
+          "studentCode": "S1021",
+          "name": "Uma Reddy"
+        },
+        {
+          "id": "student-24",
+          "studentCode": "S1024",
+          "name": "Yusuf Demir"
+        }
+      ]
+    },
+    {
+      "conceptId": "concept-comparing",
+      "conceptName": "Comparing values",
+      "students": [
+        {
+          "id": "student-18",
+          "studentCode": "S1018",
+          "name": "Rania Aziz"
+        },
+        {
+          "id": "student-21",
+          "studentCode": "S1021",
+          "name": "Uma Reddy"
+        }
+      ]
+    }
+  ],
+  "checkIns": [
+    {
+      "student": {
+        "id": "student-16",
+        "studentCode": "S1016",
+        "name": "Pedro Alves"
+      },
+      "reason": "multiple_gaps",
+      "conceptNames": [
+        "Arrays and indexing",
+        "Nested loops",
+        "Swapping two values"
+      ]
+    },
+    {
+      "student": {
+        "id": "student-18",
+        "studentCode": "S1018",
+        "name": "Rania Aziz"
+      },
+      "reason": "multiple_gaps",
+      "conceptNames": [
+        "Nested loops",
+        "Swapping two values",
+        "Comparing values"
+      ]
+    },
+    {
+      "student": {
+        "id": "student-21",
+        "studentCode": "S1021",
+        "name": "Uma Reddy"
+      },
+      "reason": "multiple_gaps",
+      "conceptNames": [
+        "Arrays and indexing",
+        "Swapping two values",
+        "Comparing values"
+      ]
+    },
+    {
+      "student": {
+        "id": "student-06",
+        "studentCode": "S1006",
+        "name": "Farid Haddad"
+      },
+      "reason": "multiple_gaps",
+      "conceptNames": ["Nested loops", "Swapping two values"]
+    },
+    {
+      "student": {
+        "id": "student-08",
+        "studentCode": "S1008",
+        "name": "Hugo Fernandez"
+      },
+      "reason": "multiple_gaps",
+      "conceptNames": ["Arrays and indexing", "Nested loops"]
+    },
+    {
+      "student": {
+        "id": "student-12",
+        "studentCode": "S1012",
+        "name": "Liam O'Connor"
+      },
+      "reason": "multiple_gaps",
+      "conceptNames": ["Nested loops", "Swapping two values"]
+    },
+    {
+      "student": {
+        "id": "student-24",
+        "studentCode": "S1024",
+        "name": "Yusuf Demir"
+      },
+      "reason": "multiple_gaps",
+      "conceptNames": ["Nested loops", "Swapping two values"]
+    },
+    {
+      "student": {
+        "id": "student-10",
+        "studentCode": "S1010",
+        "name": "Jamal Williams"
+      },
+      "reason": "did_not_answer",
+      "conceptNames": []
+    },
+    {
+      "student": {
+        "id": "student-17",
+        "studentCode": "S1017",
+        "name": "Quinn Taylor"
+      },
+      "reason": "did_not_answer",
+      "conceptNames": []
+    }
+  ],
+  "predicted": [
+    {
+      "conceptId": "concept-efficiency",
+      "conceptName": "Comparing algorithm efficiency",
+      "sections": [
+        {
+          "id": "section-5",
+          "title": "Counting comparisons"
+        },
+        {
+          "id": "section-6",
+          "title": "Best case, worst case and Big-O"
+        }
+      ],
+      "materialRisk": 1,
+      "classGapRate": 0.4090909090909091,
+      "score": 0.7045454545454546,
+      "bucket": "high"
+    },
+    {
+      "conceptId": "concept-bubble-sort",
+      "conceptName": "Bubble sort",
+      "sections": [
+        {
+          "id": "section-2",
+          "title": "Bubble sort"
+        }
+      ],
+      "materialRisk": 1,
+      "classGapRate": 0.27272727272727276,
+      "score": 0.6363636363636364,
+      "bucket": "medium"
+    },
+    {
+      "conceptId": "concept-selection-sort",
+      "conceptName": "Selection sort",
+      "sections": [
+        {
+          "id": "section-3",
+          "title": "Selection sort"
+        }
+      ],
+      "materialRisk": 0.6666666666666666,
+      "classGapRate": 0.28787878787878785,
+      "score": 0.47727272727272724,
+      "bucket": "medium"
+    },
+    {
+      "conceptId": "concept-insertion-sort",
+      "conceptName": "Insertion sort",
+      "sections": [
+        {
+          "id": "section-4",
+          "title": "Insertion sort"
+        }
+      ],
+      "materialRisk": 0.3333333333333333,
+      "classGapRate": 0.21212121212121213,
+      "score": 0.2727272727272727,
+      "bucket": "low"
+    }
+  ],
+  "misconceptions": [
+    {
+      "label": "Thinks two assignments swap the values",
+      "conceptId": "concept-swapping",
+      "conceptName": "Swapping two values",
+      "questionId": "pre-q5",
+      "questionPrompt": "a = 3 and b = 8. Then two statements run in this order: a = b, then b = a. What are a and b afterwards?",
+      "count": 9,
+      "answered": 22
+    },
+    {
+      "label": "Assumes the inner loop always runs the full count",
+      "conceptId": "concept-nested-loops",
+      "conceptName": "Nested loops",
+      "questionId": "pre-q4",
+      "questionPrompt": "The outer loop counts i from 0 to 2. For each i, the inner loop counts j from 0 up to and including i and prints one line each time. How many lines are printed?",
+      "count": 8,
+      "answered": 22
+    },
+    {
+      "label": "Adds the loop counts instead of multiplying",
+      "conceptId": "concept-nested-loops",
+      "conceptName": "Nested loops",
+      "questionId": "pre-q3",
+      "questionPrompt": "An outer loop runs 3 times. On each pass, an inner loop runs 4 times and prints one star each time. How many stars are printed in total?",
+      "count": 7,
+      "answered": 22
+    },
+    {
+      "label": "Counts only the outer loop",
+      "conceptId": "concept-nested-loops",
+      "conceptName": "Nested loops",
+      "questionId": "pre-q4",
+      "questionPrompt": "The outer loop counts i from 0 to 2. For each i, the inner loop counts j from 0 up to and including i and prints one line each time. How many lines are printed?",
+      "count": 5,
+      "answered": 22
+    },
+    {
+      "label": "Uses the length as the last index",
+      "conceptId": "concept-arrays",
+      "conceptName": "Arrays and indexing",
+      "questionId": "pre-q2",
+      "questionPrompt": "An array has 6 items and indexing starts at 0. What is the index of the last item?",
+      "count": 3,
+      "answered": 22
+    }
+  ],
+  "notYetLearned": [
+    {
+      "conceptId": "concept-arrays",
+      "conceptName": "Arrays and indexing",
+      "count": 3,
+      "answered": 44
+    },
+    {
+      "conceptId": "concept-nested-loops",
+      "conceptName": "Nested loops",
+      "count": 2,
+      "answered": 44
+    },
+    {
+      "conceptId": "concept-comparing",
+      "conceptName": "Comparing values",
+      "count": 2,
+      "answered": 44
+    },
+    {
+      "conceptId": "concept-swapping",
+      "conceptName": "Swapping two values",
+      "count": 1,
+      "answered": 44
+    }
+  ],
+  "recommendations": {
+    "items": [
+      {
+        "targetKind": "section",
+        "target": "Best case, worst case and Big-O",
+        "action": "Split this section in two. Teach best case and worst case first, using the comparison counts from the previous section, and introduce Big-O notation only after that. Move stability and in-place sorting to the end.",
+        "evidence": "Highest predicted difficulty of the four objectives (high): the section has a severity 3 concept-density finding, and 9 of 22 students have a gap in nested loops, which it relies on."
+      },
+      {
+        "targetKind": "concept",
+        "target": "Nested loops",
+        "action": "Open the lesson with a five-minute recap: trace a 3-by-4 nested loop on the board and count together how often the inner body runs, then repeat with an inner loop that gets shorter on each pass.",
+        "evidence": "9 of 22 have a gap in nested loops, and 7 of 22 added the two loop counts instead of multiplying them."
+      },
+      {
+        "targetKind": "concept",
+        "target": "Swapping two values",
+        "action": "Before the bubble sort section, show a swap with a temporary variable step by step, writing the value of each variable after every statement.",
+        "evidence": "7 of 22 have a gap in swapping two values, and 9 of 22 expected two plain assignments to swap them."
+      },
+      {
+        "targetKind": "group",
+        "target": "Needs support",
+        "action": "Pair each of these students with a Ready to extend partner for the bubble sort trace, and check in with them before moving on to selection sort.",
+        "evidence": "6 of 22 students got fewer than half of the prerequisite questions right, and all 6 have a gap in two or more prerequisites."
+      }
+    ],
+    "basedOnResponses": 22
+  }
+}

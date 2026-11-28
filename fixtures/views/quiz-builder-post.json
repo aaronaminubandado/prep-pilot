@@ -1,0 +1,475 @@
+{
+  "lesson": {
+    "id": "lesson-sorting",
+    "courseId": "course-algorithms",
+    "courseName": "Introduction to Algorithms",
+    "order": 1,
+    "title": "Introduction to Sorting Algorithms",
+    "status": "post_quiz_open"
+  },
+  "kind": "post",
+  "assessment": {
+    "id": "assessment-post",
+    "status": "open",
+    "questions": [
+      {
+        "id": "post-q1",
+        "conceptId": "concept-bubble-sort",
+        "conceptName": "Bubble sort",
+        "prompt": "Bubble sort (ascending) makes one full pass over [5, 1, 4, 2]. What is the array after that pass?",
+        "options": [
+          {
+            "text": "[1, 2, 4, 5]",
+            "misconception": "Expects one pass to sort everything",
+            "explanation": "One pass only guarantees where the largest item ends up; other items can still be out of order."
+          },
+          {
+            "text": "[1, 5, 4, 2]",
+            "misconception": "Stops after the first swap",
+            "explanation": "A pass keeps comparing neighbours all the way to the end of the array."
+          },
+          {
+            "text": "[1, 4, 2, 5]",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "[2, 1, 4, 5]",
+            "misconception": "Swaps the largest item straight to the end",
+            "explanation": "Bubble sort only ever swaps neighbours."
+          }
+        ],
+        "correctIndex": 2
+      },
+      {
+        "id": "post-q2",
+        "conceptId": "concept-bubble-sort",
+        "conceptName": "Bubble sort",
+        "prompt": "After the first full pass of bubble sort (ascending), what is guaranteed?",
+        "options": [
+          {
+            "text": "The largest item is in the last position",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "The smallest item is in the first position",
+            "misconception": "Confuses bubble sort with selection sort",
+            "explanation": "A small item moves only one step left per pass, so it may not reach the front."
+          },
+          {
+            "text": "The array is fully sorted",
+            "misconception": "Expects one pass to sort everything",
+            "explanation": "One pass settles a single item; the rest can still be out of order."
+          },
+          {
+            "text": "Only the first pair has been compared",
+            "misconception": "Thinks a pass checks one pair",
+            "explanation": "A pass compares every pair of neighbours, not just the first."
+          }
+        ],
+        "correctIndex": 0
+      },
+      {
+        "id": "post-q3",
+        "conceptId": "concept-selection-sort",
+        "conceptName": "Selection sort",
+        "prompt": "Selection sort (ascending) runs its first pass on [7, 3, 9, 2]. What is the array afterwards?",
+        "options": [
+          {
+            "text": "[3, 7, 2, 9]",
+            "misconception": "Applies bubble sort's neighbour swaps",
+            "explanation": "Selection sort does not swap neighbours; it makes one swap per pass."
+          },
+          {
+            "text": "[2, 3, 9, 7]",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "[2, 7, 3, 9]",
+            "misconception": "Shifts items instead of swapping",
+            "explanation": "Selection sort swaps two items; the items between them stay where they are."
+          },
+          {
+            "text": "[2, 3, 7, 9]",
+            "misconception": "Expects one pass to sort everything",
+            "explanation": "The first pass only settles the first position."
+          }
+        ],
+        "correctIndex": 1
+      },
+      {
+        "id": "post-q4",
+        "conceptId": "concept-selection-sort",
+        "conceptName": "Selection sort",
+        "prompt": "What is the largest number of swaps selection sort can make on an array of 5 items?",
+        "options": [
+          {
+            "text": "10",
+            "misconception": "Counts comparisons as swaps",
+            "explanation": "Selection sort compares many times but swaps at most once per pass."
+          },
+          {
+            "text": "5",
+            "misconception": "Counts a pass for the last item",
+            "explanation": "Once all the other items are placed, the last one is already in position."
+          },
+          {
+            "text": "25",
+            "misconception": "Assumes a swap on every inner-loop step",
+            "explanation": "The inner loop only searches; it does not swap."
+          },
+          {
+            "text": "4",
+            "misconception": null,
+            "explanation": null
+          }
+        ],
+        "correctIndex": 3
+      },
+      {
+        "id": "post-q5",
+        "conceptId": "concept-insertion-sort",
+        "conceptName": "Insertion sort",
+        "prompt": "Insertion sort (ascending) has sorted the first three items of [2, 5, 8, 4, 9]. It now inserts 4. What is the array afterwards?",
+        "options": [
+          {
+            "text": "[2, 5, 4, 8, 9]",
+            "misconception": "Stops shifting after one step",
+            "explanation": "The item keeps moving left for as long as the item before it is larger."
+          },
+          {
+            "text": "[2, 4, 5, 8, 9]",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "[4, 2, 5, 8, 9]",
+            "misconception": "Moves the item to the front",
+            "explanation": "The item stops as soon as it meets an item that is not larger than it."
+          },
+          {
+            "text": "[2, 5, 8, 4, 9]",
+            "misconception": "Thinks nothing moves",
+            "explanation": "4 is smaller than its left neighbour, so it cannot stay where it is."
+          }
+        ],
+        "correctIndex": 1
+      },
+      {
+        "id": "post-q6",
+        "conceptId": "concept-insertion-sort",
+        "conceptName": "Insertion sort",
+        "prompt": "On which input does insertion sort do the least work?",
+        "options": [
+          {
+            "text": "An array in reverse order",
+            "misconception": "Confuses best and worst case",
+            "explanation": "In reverse order every item has to be shifted past all the items before it."
+          },
+          {
+            "text": "It always does the same amount of work",
+            "misconception": "Thinks the input order never matters",
+            "explanation": "The number of shifts depends on how far each item is from its place."
+          },
+          {
+            "text": "An array that is already sorted",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "An array with no repeated items",
+            "misconception": "Thinks repeated items drive the cost",
+            "explanation": "What matters is the order of the items, not whether any repeat."
+          }
+        ],
+        "correctIndex": 2
+      },
+      {
+        "id": "post-q7",
+        "conceptId": "concept-efficiency",
+        "conceptName": "Comparing algorithm efficiency",
+        "prompt": "Selection sort is run on an array of 6 items. How many comparisons does it make in total?",
+        "options": [
+          {
+            "text": "36",
+            "misconception": "Assumes every pass is full length",
+            "explanation": "Each pass has one item fewer to look at than the pass before."
+          },
+          {
+            "text": "6",
+            "misconception": "Counts one comparison per item",
+            "explanation": "Each pass compares several pairs, and there are several passes."
+          },
+          {
+            "text": "15",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "5",
+            "misconception": "Counts only the first pass",
+            "explanation": "The algorithm makes more than one pass over the array."
+          }
+        ],
+        "correctIndex": 2
+      },
+      {
+        "id": "post-q8",
+        "conceptId": "concept-efficiency",
+        "conceptName": "Comparing algorithm efficiency",
+        "prompt": "An algorithm takes about n² steps on n items. If the input becomes twice as long, the number of steps roughly...",
+        "options": [
+          {
+            "text": "doubles",
+            "misconception": "Treats quadratic growth as linear",
+            "explanation": "With n² steps, doubling n does more than double the work."
+          },
+          {
+            "text": "quadruples",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "goes up by 2",
+            "misconception": "Confuses adding with multiplying",
+            "explanation": "The growth multiplies the number of steps; it does not add a fixed amount."
+          },
+          {
+            "text": "stays the same",
+            "misconception": "Thinks running time ignores input size",
+            "explanation": "More items always means more steps for this algorithm."
+          }
+        ],
+        "correctIndex": 1
+      },
+      {
+        "id": "post-q9",
+        "conceptId": "concept-nested-loops",
+        "conceptName": "Nested loops",
+        "prompt": "An outer loop runs 5 times. On each pass, an inner loop runs 5 times and makes one comparison each time. How many comparisons are made in total?",
+        "options": [
+          {
+            "text": "10",
+            "misconception": "Adds the loop counts instead of multiplying",
+            "explanation": "The inner loop runs in full on every pass of the outer loop, so the two counts are not simply added."
+          },
+          {
+            "text": "25",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "5",
+            "misconception": "Counts only the outer loop",
+            "explanation": "Each pass of the outer loop makes more than one comparison."
+          }
+        ],
+        "correctIndex": 1
+      },
+      {
+        "id": "post-q10",
+        "conceptId": "concept-nested-loops",
+        "conceptName": "Nested loops",
+        "prompt": "The outer loop counts i from 1 to 4. For each i, the inner loop runs i times. How many times does the body of the inner loop run in total?",
+        "options": [
+          {
+            "text": "10",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "16",
+            "misconception": "Assumes the inner loop always runs the full count",
+            "explanation": "Here the length of the inner loop depends on i, so it is shorter on the early passes."
+          },
+          {
+            "text": "4",
+            "misconception": "Counts only the outer loop",
+            "explanation": "The inner loop runs more than once on most passes."
+          }
+        ],
+        "correctIndex": 0
+      },
+      {
+        "id": "post-q11",
+        "conceptId": "concept-swapping",
+        "conceptName": "Swapping two values",
+        "prompt": "x = 2 and y = 6. Then three statements run in this order: temp = x, x = y, y = temp. What are x and y afterwards?",
+        "options": [
+          {
+            "text": "x = 6, y = 6",
+            "misconception": "Ignores the temporary variable",
+            "explanation": "temp kept the old value of x, so that value is not lost."
+          },
+          {
+            "text": "x = 2, y = 6",
+            "misconception": "Thinks assignment leaves variables unchanged",
+            "explanation": "Each assignment overwrites the variable on its left."
+          },
+          {
+            "text": "x = 6, y = 2",
+            "misconception": null,
+            "explanation": null
+          }
+        ],
+        "correctIndex": 2
+      },
+      {
+        "id": "post-q12",
+        "conceptId": "concept-swapping",
+        "conceptName": "Swapping two values",
+        "prompt": "Why does swapping two variables need a temporary variable?",
+        "options": [
+          {
+            "text": "Because two variables cannot hold the same value",
+            "misconception": "Thinks variables cannot share a value",
+            "explanation": "Two variables can hold equal values; that is not what goes wrong."
+          },
+          {
+            "text": "It does not: two assignments are enough",
+            "misconception": "Thinks two assignments swap the values",
+            "explanation": "After the first assignment one of the original values no longer exists anywhere."
+          },
+          {
+            "text": "Because the first assignment overwrites a value that is still needed",
+            "misconception": null,
+            "explanation": null
+          },
+          {
+            "text": "Because array items cannot be assigned directly",
+            "misconception": "Thinks array items cannot be assigned",
+            "explanation": "Array items can be assigned just like any other variable."
+          }
+        ],
+        "correctIndex": 2
+      }
+    ]
+  },
+  "quizUrl": "http://localhost:3000/quiz/assessment-post",
+  "submitted": [
+    {
+      "id": "student-01",
+      "studentCode": "S1001",
+      "name": "Amara Okafor"
+    },
+    {
+      "id": "student-02",
+      "studentCode": "S1002",
+      "name": "Ben Carter"
+    },
+    {
+      "id": "student-03",
+      "studentCode": "S1003",
+      "name": "Chloe Dubois"
+    },
+    {
+      "id": "student-04",
+      "studentCode": "S1004",
+      "name": "Daniel Kim"
+    },
+    {
+      "id": "student-05",
+      "studentCode": "S1005",
+      "name": "Elena Petrova"
+    },
+    {
+      "id": "student-06",
+      "studentCode": "S1006",
+      "name": "Farid Haddad"
+    },
+    {
+      "id": "student-07",
+      "studentCode": "S1007",
+      "name": "Grace Liu"
+    },
+    {
+      "id": "student-09",
+      "studentCode": "S1009",
+      "name": "Isla Murray"
+    },
+    {
+      "id": "student-10",
+      "studentCode": "S1010",
+      "name": "Jamal Williams"
+    },
+    {
+      "id": "student-11",
+      "studentCode": "S1011",
+      "name": "Kira Novak"
+    },
+    {
+      "id": "student-12",
+      "studentCode": "S1012",
+      "name": "Liam O'Connor"
+    },
+    {
+      "id": "student-13",
+      "studentCode": "S1013",
+      "name": "Maya Patel"
+    },
+    {
+      "id": "student-14",
+      "studentCode": "S1014",
+      "name": "Noah Schmidt"
+    },
+    {
+      "id": "student-16",
+      "studentCode": "S1016",
+      "name": "Pedro Alves"
+    },
+    {
+      "id": "student-18",
+      "studentCode": "S1018",
+      "name": "Rania Aziz"
+    },
+    {
+      "id": "student-19",
+      "studentCode": "S1019",
+      "name": "Sofia Jensen"
+    },
+    {
+      "id": "student-20",
+      "studentCode": "S1020",
+      "name": "Tomas Horvath"
+    },
+    {
+      "id": "student-21",
+      "studentCode": "S1021",
+      "name": "Uma Reddy"
+    },
+    {
+      "id": "student-22",
+      "studentCode": "S1022",
+      "name": "Victor Nguyen"
+    },
+    {
+      "id": "student-23",
+      "studentCode": "S1023",
+      "name": "Wen Zhang"
+    }
+  ],
+  "notSubmitted": [
+    {
+      "id": "student-08",
+      "studentCode": "S1008",
+      "name": "Hugo Fernandez"
+    },
+    {
+      "id": "student-15",
+      "studentCode": "S1015",
+      "name": "Olivia Rossi"
+    },
+    {
+      "id": "student-17",
+      "studentCode": "S1017",
+      "name": "Quinn Taylor"
+    },
+    {
+      "id": "student-24",
+      "studentCode": "S1024",
+      "name": "Yusuf Demir"
+    }
+  ]
+}
