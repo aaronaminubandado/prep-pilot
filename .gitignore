@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# local LLM capture scratch (scripts/live-llm-capture.ts)
+/fixtures/llm/live-review/
+
 # prisma generated client
 /src/generated
 

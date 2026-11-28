@@ -18,6 +18,8 @@ const fixtureSchemas: Record<string, z.ZodType> = {
   "views/insights.json": s.InsightsView,
   "views/results.json": s.ResultsView,
   "views/student-quiz.json": s.StudentQuizView,
+  "views/lesson-brief.json": s.LessonBriefView,
+  "views/student-handout.json": s.StudentHandout,
   // One per LLM function. Returned when LLM_MOCK=1.
   "llm/analysis.json": s.LlmAnalysis,
   "llm/draft-fix.json": s.LlmDraftFix,

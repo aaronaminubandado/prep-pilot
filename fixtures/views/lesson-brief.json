@@ -1,0 +1,39 @@
+{
+  "lesson": {
+    "id": "lesson-sorting",
+    "courseId": "course-algorithms",
+    "courseName": "Introduction to Algorithms",
+    "order": 1,
+    "title": "Introduction to Sorting Algorithms",
+    "status": "post_quiz_open"
+  },
+  "objectives": [
+    "Trace bubble sort on a small array and say what one pass guarantees",
+    "Trace selection sort and explain how it differs from bubble sort",
+    "Trace insertion sort and identify its best-case input",
+    "Compare the three algorithms by the number of comparisons they make"
+  ],
+  "prerequisites": ["Array indexing", "Nested loops"],
+  "objectivesConcepts": [
+    "Bubble sort",
+    "Selection sort",
+    "Insertion sort",
+    "Algorithm efficiency comparison"
+  ],
+  "acceptedFindings": [
+    {
+      "sectionTitle": "Bubble sort",
+      "type": "needs_example",
+      "severity": 2,
+      "suggestion": "Add a short worked example array after the first pass description.",
+      "draft": "Walk through [4, 2, 1, 3] and show each swap on the board."
+    }
+  ],
+  "sectionOutline": [
+    { "order": 1, "title": "What sorting means", "risk": 0 },
+    { "order": 2, "title": "Bubble sort", "risk": 2 },
+    { "order": 3, "title": "Selection sort", "risk": 1 },
+    { "order": 4, "title": "Insertion sort", "risk": 1 },
+    { "order": 5, "title": "Best case, worst case and Big-O", "risk": 2 }
+  ]
+}

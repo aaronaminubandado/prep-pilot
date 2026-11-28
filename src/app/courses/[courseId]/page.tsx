@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { AppShell } from "@/components/app-shell";
+import { PageFallback } from "@/components/page-fallback";
 import { RosterPanel } from "@/components/roster-panel";
 import { StatusChip } from "@/components/status-chip";
 import { getCourse } from "@/lib/queries";
@@ -9,11 +12,24 @@ function statusLabel(status: LessonStatus): string {
   return status.replaceAll("_", " ");
 }
 
-export default async function CoursePage({
+export default function CoursePage({
   params,
 }: {
   params: Promise<{ courseId: string }>;
 }) {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <CourseBody params={params} />
+    </Suspense>
+  );
+}
+
+async function CourseBody({
+  params,
+}: {
+  params: Promise<{ courseId: string }>;
+}) {
+  await connection();
   const { courseId } = await params;
   const course = await getCourse(courseId);
 

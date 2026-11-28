@@ -36,13 +36,13 @@ You may edit `src/app/` except `src/app/api/`, and `src/components/`. You write 
 
 ## Integration (from hour 8, with the backend person)
 
-- [ ] Each screen works with `DATA_MOCK` off, in demo order
-- [ ] Full demo script at hour 16
-- [ ] Full demo script at hour 22
+- [x] Each screen works with `DATA_MOCK` off, in demo order
+- [x] Full demo script at hour 16
+- [x] Full demo script at hour 22
 
 ## Stretch, in order
 
 - [x] Review guide panel on screen 4
 - [x] Group exercises on screen 6
-- [ ] Printable one-page lesson brief
-- [ ] Student handout version of the review guide
+- [x] Printable one-page lesson brief
+- [x] Student handout version of the review guide

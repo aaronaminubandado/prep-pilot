@@ -25,11 +25,14 @@ function parseModel(value: string | undefined, fallback: string): ModelRef {
 }
 
 export function getStrongModel(): ModelRef {
-  return parseModel(process.env.LLM_MODEL_STRONG, "google:gemini-2.0-flash");
+  return parseModel(process.env.LLM_MODEL_STRONG, "google:gemini-3.5-flash");
 }
 
 export function getLightModel(): ModelRef {
-  return parseModel(process.env.LLM_MODEL_LIGHT, "google:gemini-2.0-flash");
+  return parseModel(
+    process.env.LLM_MODEL_LIGHT,
+    "google:gemini-3.5-flash-lite",
+  );
 }
 
 /** Convenience accessors used by llm/index.ts */

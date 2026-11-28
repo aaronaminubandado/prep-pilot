@@ -2,312 +2,273 @@
   "questions": [
     {
       "conceptName": "Bubble sort",
-      "prompt": "Bubble sort (ascending) makes one full pass over [5, 1, 4, 2]. What is the array after that pass?",
+      "prompt": "What is the primary mechanism used in a single pass of Bubble Sort?",
       "options": [
         {
-          "text": "[1, 2, 4, 5]",
-          "misconception": "Expects one pass to sort everything",
-          "explanation": "One pass only guarantees where the largest item ends up; other items can still be out of order."
-        },
-        {
-          "text": "[1, 5, 4, 2]",
-          "misconception": "Stops after the first swap",
-          "explanation": "A pass keeps comparing neighbours all the way to the end of the array."
-        },
-        {
-          "text": "[1, 4, 2, 5]",
+          "text": "Comparing adjacent elements and swapping them if they are in the wrong order.",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "[2, 1, 4, 5]",
-          "misconception": "Swaps the largest item straight to the end",
-          "explanation": "Bubble sort only ever swaps neighbours."
+          "text": "Finding the minimum element in the unsorted section and swapping it into place.",
+          "misconception": "Confusing Bubble Sort with Selection Sort",
+          "explanation": "Selection Sort finds the minimum element in the unsorted section, whereas Bubble Sort compares adjacent pairs."
+        },
+        {
+          "text": "Dividing the array into halves, sorting each half, and merging them back together.",
+          "misconception": "Confusing Bubble Sort with Merge Sort",
+          "explanation": "Merge Sort relies on recursive divide-and-conquer steps rather than adjacent element swaps."
+        },
+        {
+          "text": "Shifting larger elements right to insert the current element in its proper place.",
+          "misconception": "Confusing Bubble Sort with Insertion Sort",
+          "explanation": "Insertion Sort shifts sorted elements to make room, while Bubble Sort continuously swaps adjacent elements."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 0
     },
     {
       "conceptName": "Bubble sort",
-      "prompt": "After the first full pass of bubble sort (ascending), what is guaranteed?",
+      "prompt": "What is the best-case time complexity of an optimized Bubble Sort on an already sorted array?",
       "options": [
         {
-          "text": "The largest item is in the last position",
+          "text": "O(n^2)",
+          "misconception": "Assuming constant quadratic complexity",
+          "explanation": "Optimized Bubble Sort can detect zero swaps in the first pass and terminate early in linear time."
+        },
+        {
+          "text": "O(n)",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "The smallest item is in the first position",
-          "misconception": "Confuses bubble sort with selection sort",
-          "explanation": "A small item moves only one step left per pass, so it may not reach the front."
+          "text": "O(log n)",
+          "misconception": "Confusing linear search with logarithmic search",
+          "explanation": "Bubble Sort still must inspect each element at least once, requiring linear O(n) time."
         },
         {
-          "text": "The array is fully sorted",
-          "misconception": "Expects one pass to sort everything",
-          "explanation": "One pass settles a single item; the rest can still be out of order."
-        },
-        {
-          "text": "Only the first pair has been compared",
-          "misconception": "Thinks a pass checks one pair",
-          "explanation": "A pass compares every pair of neighbours, not just the first."
-        }
-      ],
-      "correctIndex": 0
-    },
-    {
-      "conceptName": "Selection sort",
-      "prompt": "Selection sort (ascending) runs its first pass on [7, 3, 9, 2]. What is the array afterwards?",
-      "options": [
-        {
-          "text": "[3, 7, 2, 9]",
-          "misconception": "Applies bubble sort's neighbour swaps",
-          "explanation": "Selection sort does not swap neighbours; it makes one swap per pass."
-        },
-        {
-          "text": "[2, 3, 9, 7]",
-          "misconception": null,
-          "explanation": null
-        },
-        {
-          "text": "[2, 7, 3, 9]",
-          "misconception": "Shifts items instead of swapping",
-          "explanation": "Selection sort swaps two items; the items between them stay where they are."
-        },
-        {
-          "text": "[2, 3, 7, 9]",
-          "misconception": "Expects one pass to sort everything",
-          "explanation": "The first pass only settles the first position."
+          "text": "O(1)",
+          "misconception": "Confusing time complexity with space complexity",
+          "explanation": "Inspecting an array of length n takes at least O(n) operations, not constant time."
         }
       ],
       "correctIndex": 1
     },
     {
       "conceptName": "Selection sort",
-      "prompt": "What is the largest number of swaps selection sort can make on an array of 5 items?",
+      "prompt": "How does Selection Sort iterate through and place elements in order?",
       "options": [
         {
-          "text": "10",
-          "misconception": "Counts comparisons as swaps",
-          "explanation": "Selection sort compares many times but swaps at most once per pass."
+          "text": "It compares adjacent pairs repeatedly across the array until sorted.",
+          "misconception": "Confusing Selection Sort with Bubble Sort",
+          "explanation": "Comparing adjacent pairs repeatedly is the core mechanism of Bubble Sort, not Selection Sort."
         },
         {
-          "text": "5",
-          "misconception": "Counts a pass for the last item",
-          "explanation": "Once all the other items are placed, the last one is already in position."
-        },
-        {
-          "text": "25",
-          "misconception": "Assumes a swap on every inner-loop step",
-          "explanation": "The inner loop only searches; it does not swap."
-        },
-        {
-          "text": "4",
+          "text": "It finds the smallest remaining unsorted element and swaps it into its correct position.",
           "misconception": null,
           "explanation": null
+        },
+        {
+          "text": "It inserts each element into a sorted sub-array by shifting larger elements.",
+          "misconception": "Confusing Selection Sort with Insertion Sort",
+          "explanation": "Shifting elements in a sorted sub-array is the mechanism used by Insertion Sort."
+        },
+        {
+          "text": "It partitions the array around a chosen pivot element.",
+          "misconception": "Confusing Selection Sort with Quick Sort",
+          "explanation": "Partitioning around a pivot element is used in Quick Sort."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 1
     },
     {
-      "conceptName": "Insertion sort",
-      "prompt": "Insertion sort (ascending) has sorted the first three items of [2, 5, 8, 4, 9]. It now inserts 4. What is the array afterwards?",
+      "conceptName": "Selection sort",
+      "prompt": "What is the total number of element swaps performed by Selection Sort in the worst case for an array of size n?",
       "options": [
         {
-          "text": "[2, 5, 4, 8, 9]",
-          "misconception": "Stops shifting after one step",
-          "explanation": "The item keeps moving left for as long as the item before it is larger."
+          "text": "O(n^2) swaps",
+          "misconception": "Confusing comparisons with swaps",
+          "explanation": "Selection Sort makes O(n^2) comparisons but performs at most O(n) swaps overall."
         },
         {
-          "text": "[2, 4, 5, 8, 9]",
+          "text": "O(n) swaps",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "[4, 2, 5, 8, 9]",
-          "misconception": "Moves the item to the front",
-          "explanation": "The item stops as soon as it meets an item that is not larger than it."
+          "text": "O(log n) swaps",
+          "misconception": "Underestimating required swaps",
+          "explanation": "Selection Sort makes one swap per element pass, resulting in O(n) swaps total."
         },
         {
-          "text": "[2, 5, 8, 4, 9]",
-          "misconception": "Thinks nothing moves",
-          "explanation": "4 is smaller than its left neighbour, so it cannot stay where it is."
+          "text": "O(1) swaps",
+          "misconception": "Assuming a constant number of swaps",
+          "explanation": "The algorithm swaps an element on each pass through the array, which scales linearly with array size n."
         }
       ],
       "correctIndex": 1
     },
     {
       "conceptName": "Insertion sort",
-      "prompt": "On which input does insertion sort do the least work?",
+      "prompt": "How does Insertion Sort process each element during execution?",
       "options": [
         {
-          "text": "An array in reverse order",
-          "misconception": "Confuses best and worst case",
-          "explanation": "In reverse order every item has to be shifted past all the items before it."
+          "text": "It scans the entire unsorted portion for the minimum element and swaps it.",
+          "misconception": "Confusing Insertion Sort with Selection Sort",
+          "explanation": "Selection Sort scans for the minimum element, while Insertion Sort inserts elements into a sorted prefix."
         },
         {
-          "text": "It always does the same amount of work",
-          "misconception": "Thinks the input order never matters",
-          "explanation": "The number of shifts depends on how far each item is from its place."
+          "text": "It compares all adjacent pairs in a single pass to move the largest element to the end.",
+          "misconception": "Confusing Insertion Sort with Bubble Sort",
+          "explanation": "Moving the largest element to the end via adjacent comparisons is done by Bubble Sort."
         },
         {
-          "text": "An array that is already sorted",
+          "text": "It takes the next unsorted element and shifts larger elements in the sorted portion to insert it.",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "An array with no repeated items",
-          "misconception": "Thinks repeated items drive the cost",
-          "explanation": "What matters is the order of the items, not whether any repeat."
+          "text": "It repeatedly divides the array into sub-arrays of size one.",
+          "misconception": "Confusing Insertion Sort with Merge Sort",
+          "explanation": "Dividing arrays into single-element sub-arrays is part of Merge Sort."
         }
       ],
       "correctIndex": 2
     },
     {
-      "conceptName": "Comparing algorithm efficiency",
-      "prompt": "Selection sort is run on an array of 6 items. How many comparisons does it make in total?",
+      "conceptName": "Insertion sort",
+      "prompt": "What is the best-case time complexity of Insertion Sort?",
       "options": [
         {
-          "text": "36",
-          "misconception": "Assumes every pass is full length",
-          "explanation": "Each pass has one item fewer to look at than the pass before."
+          "text": "O(n^2)",
+          "misconception": "Assuming worst-case complexity applies to all inputs",
+          "explanation": "When the array is already sorted, Insertion Sort completes in O(n) time because no elements need shifting."
         },
         {
-          "text": "6",
-          "misconception": "Counts one comparison per item",
-          "explanation": "Each pass compares several pairs, and there are several passes."
+          "text": "O(n log n)",
+          "misconception": "Applying divide-and-conquer complexity to Insertion Sort",
+          "explanation": "Insertion Sort operates sequentially and reaches O(n) best-case time without logarithmic operations."
         },
         {
-          "text": "15",
+          "text": "O(n)",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "5",
-          "misconception": "Counts only the first pass",
-          "explanation": "The algorithm makes more than one pass over the array."
+          "text": "O(1)",
+          "misconception": "Believing validation takes constant time",
+          "explanation": "Verification of an already sorted array of size n requires inspecting all n elements once."
         }
       ],
       "correctIndex": 2
     },
     {
-      "conceptName": "Comparing algorithm efficiency",
-      "prompt": "An algorithm takes about n² steps on n items. If the input becomes twice as long, the number of steps roughly...",
+      "conceptName": "Algorithm efficiency comparison",
+      "prompt": "Which of the following quadratic sorting algorithms minimizes total memory write operations (swaps) in the worst case?",
       "options": [
         {
-          "text": "doubles",
-          "misconception": "Treats quadratic growth as linear",
-          "explanation": "With n² steps, doubling n does more than double the work."
+          "text": "Bubble Sort",
+          "misconception": "Assuming Bubble Sort minimizes writes",
+          "explanation": "Bubble Sort can perform up to O(n^2) swaps in the worst case."
         },
         {
-          "text": "quadruples",
+          "text": "Insertion Sort",
+          "misconception": "Confusing array shifting with zero writes",
+          "explanation": "Insertion Sort performs up to O(n^2) write operations when shifting elements."
+        },
+        {
+          "text": "Selection Sort",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "goes up by 2",
-          "misconception": "Confuses adding with multiplying",
-          "explanation": "The growth multiplies the number of steps; it does not add a fixed amount."
+          "text": "Quick Sort",
+          "misconception": "Selecting based on average runtime instead of worst-case writes",
+          "explanation": "Selection Sort uniquely guarantees at most O(n) swaps, making it perform the fewest writes among basic quadratic sorts."
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "conceptName": "Algorithm efficiency comparison",
+      "prompt": "Which algorithm exhibits an O(n^2) worst-case time complexity?",
+      "options": [
+        {
+          "text": "Merge Sort",
+          "misconception": "Believing Merge Sort degrades to quadratic time",
+          "explanation": "Merge Sort maintains O(n log n) time complexity in all cases."
         },
         {
-          "text": "stays the same",
-          "misconception": "Thinks running time ignores input size",
-          "explanation": "More items always means more steps for this algorithm."
+          "text": "Insertion Sort",
+          "misconception": null,
+          "explanation": null
+        },
+        {
+          "text": "Heap Sort",
+          "misconception": "Assuming tree-based sorting has quadratic worst case",
+          "explanation": "Heap Sort operates in O(n log n) time even in its worst-case scenario."
+        },
+        {
+          "text": "Binary Search",
+          "misconception": "Confusing search algorithms with sorting algorithms",
+          "explanation": "Binary search is an O(log n) search algorithm, not a quadratic sorting algorithm."
         }
       ],
       "correctIndex": 1
     },
     {
-      "conceptName": "Nested loops",
-      "prompt": "An outer loop runs 5 times. On each pass, an inner loop runs 5 times and makes one comparison each time. How many comparisons are made in total?",
+      "conceptName": "Array indexing",
+      "prompt": "In a zero-indexed array named arr of length N, what is the index of the last element?",
       "options": [
         {
-          "text": "10",
-          "misconception": "Adds the loop counts instead of multiplying",
-          "explanation": "The inner loop runs in full on every pass of the outer loop, so the two counts are not simply added."
+          "text": "N",
+          "misconception": "Off-by-one error assuming index equals size",
+          "explanation": "Because indexing starts at 0, the last valid index is N - 1."
         },
         {
-          "text": "25",
+          "text": "N - 1",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "5",
-          "misconception": "Counts only the outer loop",
-          "explanation": "Each pass of the outer loop makes more than one comparison."
+          "text": "N + 1",
+          "misconception": "Overestimating array bounds",
+          "explanation": "N + 1 goes beyond the array length; the last element is located at index N - 1."
+        },
+        {
+          "text": "0",
+          "misconception": "Confusing the first index with the last index",
+          "explanation": "Index 0 represents the first element, not the last element."
         }
       ],
       "correctIndex": 1
     },
     {
-      "conceptName": "Nested loops",
-      "prompt": "The outer loop counts i from 1 to 4. For each i, the inner loop runs i times. How many times does the body of the inner loop run in total?",
+      "conceptName": "Array indexing",
+      "prompt": "What element is accessed when referencing arr[3] in a zero-indexed array?",
       "options": [
         {
-          "text": "10",
+          "text": "The 3rd element",
+          "misconception": "Forgetting zero-based indexing offset",
+          "explanation": "Since index 0 is the 1st element, index 3 actually refers to the 4th element."
+        },
+        {
+          "text": "The 4th element",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "16",
-          "misconception": "Assumes the inner loop always runs the full count",
-          "explanation": "Here the length of the inner loop depends on i, so it is shorter on the early passes."
+          "text": "The 5th element",
+          "misconception": "Adding two to index instead of one",
+          "explanation": "Zero-indexed positions shift by 1, making index 3 the 4th element."
         },
         {
-          "text": "4",
-          "misconception": "Counts only the outer loop",
-          "explanation": "The inner loop runs more than once on most passes."
+          "text": "The last element",
+          "misconception": "Assuming fixed index represents array end",
+          "explanation": "Index 3 refers specifically to the 4th element, regardless of array size."
         }
       ],
-      "correctIndex": 0
-    },
-    {
-      "conceptName": "Swapping two values",
-      "prompt": "x = 2 and y = 6. Then three statements run in this order: temp = x, x = y, y = temp. What are x and y afterwards?",
-      "options": [
-        {
-          "text": "x = 6, y = 6",
-          "misconception": "Ignores the temporary variable",
-          "explanation": "temp kept the old value of x, so that value is not lost."
-        },
-        {
-          "text": "x = 2, y = 6",
-          "misconception": "Thinks assignment leaves variables unchanged",
-          "explanation": "Each assignment overwrites the variable on its left."
-        },
-        {
-          "text": "x = 6, y = 2",
-          "misconception": null,
-          "explanation": null
-        }
-      ],
-      "correctIndex": 2
-    },
-    {
-      "conceptName": "Swapping two values",
-      "prompt": "Why does swapping two variables need a temporary variable?",
-      "options": [
-        {
-          "text": "Because two variables cannot hold the same value",
-          "misconception": "Thinks variables cannot share a value",
-          "explanation": "Two variables can hold equal values; that is not what goes wrong."
-        },
-        {
-          "text": "It does not: two assignments are enough",
-          "misconception": "Thinks two assignments swap the values",
-          "explanation": "After the first assignment one of the original values no longer exists anywhere."
-        },
-        {
-          "text": "Because the first assignment overwrites a value that is still needed",
-          "misconception": null,
-          "explanation": null
-        },
-        {
-          "text": "Because array items cannot be assigned directly",
-          "misconception": "Thinks array items cannot be assigned",
-          "explanation": "Array items can be assigned just like any other variable."
-        }
-      ],
-      "correctIndex": 2
+      "correctIndex": 1
     }
   ]
 }

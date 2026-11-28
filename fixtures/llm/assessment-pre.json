@@ -1,13 +1,13 @@
 {
   "questions": [
     {
-      "conceptName": "Arrays and indexing",
-      "prompt": "An array is defined as scores = [12, 7, 30, 5] and indexing starts at 0. What is scores[2]?",
+      "conceptName": "Array indexing",
+      "prompt": "Given the array int[] numbers = {10, 20, 30, 40}; what is the value of numbers[2]?",
       "options": [
         {
-          "text": "7",
-          "misconception": "Counts positions from 1",
-          "explanation": "Indexing starts at 0, so index 2 is not the second item."
+          "text": "20",
+          "misconception": "1-based indexing",
+          "explanation": "You might assume array indices start at 1 instead of 0, selecting the second element."
         },
         {
           "text": "30",
@@ -15,201 +15,98 @@
           "explanation": null
         },
         {
-          "text": "2",
-          "misconception": "Confuses index with value",
-          "explanation": "An index is a position, not the item stored there."
+          "text": "40",
+          "misconception": "Off-by-one counting",
+          "explanation": "You might be adding 2 to the starting position rather than retrieving element at index 2."
         },
         {
-          "text": "5",
-          "misconception": "Counts one position too far",
-          "explanation": "Count the positions again from 0: this item is one step past index 2."
+          "text": "2",
+          "misconception": "Confusing index with stored value",
+          "explanation": "You returned the index value itself rather than the data element at that position."
         }
       ],
       "correctIndex": 1
     },
     {
-      "conceptName": "Arrays and indexing",
-      "prompt": "An array has 6 items and indexing starts at 0. What is the index of the last item?",
+      "conceptName": "Array indexing",
+      "prompt": "What is the index of the last element in an array named 'items' with a length of 5?",
       "options": [
         {
-          "text": "6",
-          "misconception": "Uses the length as the last index",
-          "explanation": "The length counts the items, but positions start at 0, so the last position is not the same number as the length."
-        },
-        {
-          "text": "0",
-          "misconception": "Confuses the first and last positions",
-          "explanation": "Index 0 is where the array starts, not where it ends."
-        },
-        {
           "text": "5",
+          "misconception": "Length equals max index",
+          "explanation": "Because arrays are zero-indexed, the maximum valid index is length minus 1."
+        },
+        {
+          "text": "4",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "It depends on the values stored",
-          "misconception": "Confuses index with value",
-          "explanation": "Positions are fixed by the length of the array, not by what is stored in it."
+          "text": "0",
+          "misconception": "Confusing first and last index",
+          "explanation": "Index 0 accesses the first element in the array, not the last."
+        },
+        {
+          "text": "-1",
+          "misconception": "Assuming universal negative indexing",
+          "explanation": "Not all programming languages support negative indexing to access the end of an array."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 1
     },
     {
       "conceptName": "Nested loops",
-      "prompt": "An outer loop runs 3 times. On each pass, an inner loop runs 4 times and prints one star each time. How many stars are printed in total?",
+      "prompt": "How many total times will the body of the inner loop execute in: for (int i = 0; i < 3; i++) { for (int j = 0; j < 4; j++) { ... } }",
       "options": [
+        {
+          "text": "7",
+          "misconception": "Additive loop execution",
+          "explanation": "You added the outer and inner loop counts together instead of multiplying them."
+        },
         {
           "text": "12",
           "misconception": null,
           "explanation": null
         },
         {
-          "text": "7",
-          "misconception": "Adds the loop counts instead of multiplying",
-          "explanation": "The inner loop runs in full on every pass of the outer loop, so the two counts are not simply added."
-        },
-        {
           "text": "4",
-          "misconception": "Thinks the inner loop runs only once",
-          "explanation": "The inner loop starts again on every pass of the outer loop."
+          "misconception": "Ignoring outer loop repetitions",
+          "explanation": "You only counted the inner loop executions for a single iteration of the outer loop."
         },
         {
           "text": "3",
-          "misconception": "Counts only the outer loop",
-          "explanation": "Each pass of the outer loop prints more than one star."
-        }
-      ],
-      "correctIndex": 0
-    },
-    {
-      "conceptName": "Nested loops",
-      "prompt": "The outer loop counts i from 0 to 2. For each i, the inner loop counts j from 0 up to and including i and prints one line each time. How many lines are printed?",
-      "options": [
-        {
-          "text": "9",
-          "misconception": "Assumes the inner loop always runs the full count",
-          "explanation": "Here the length of the inner loop depends on i, so it is shorter on the early passes."
-        },
-        {
-          "text": "3",
-          "misconception": "Counts only the outer loop",
-          "explanation": "The inner loop prints more than one line on some passes."
-        },
-        {
-          "text": "6",
-          "misconception": null,
-          "explanation": null
-        }
-      ],
-      "correctIndex": 2
-    },
-    {
-      "conceptName": "Swapping two values",
-      "prompt": "a = 3 and b = 8. Then two statements run in this order: a = b, then b = a. What are a and b afterwards?",
-      "options": [
-        {
-          "text": "a = 8, b = 3",
-          "misconception": "Thinks two assignments swap the values",
-          "explanation": "After a = b the old value of a is gone, so it cannot be copied into b."
-        },
-        {
-          "text": "a = 3, b = 3",
-          "misconception": "Reads assignment in the wrong direction",
-          "explanation": "a = b copies the value of b into a, not the other way round."
-        },
-        {
-          "text": "a = 8, b = 8",
-          "misconception": null,
-          "explanation": null
-        },
-        {
-          "text": "a = 3, b = 8",
-          "misconception": "Thinks assignment leaves variables unchanged",
-          "explanation": "Each assignment overwrites the variable on its left."
-        }
-      ],
-      "correctIndex": 2
-    },
-    {
-      "conceptName": "Swapping two values",
-      "prompt": "Which sequence of statements correctly swaps items[i] and items[j]?",
-      "options": [
-        {
-          "text": "temp = items[i]; items[i] = items[j]; items[j] = temp",
-          "misconception": null,
-          "explanation": null
-        },
-        {
-          "text": "items[i] = items[j]; items[j] = items[i]",
-          "misconception": "Overwrites a value before saving it",
-          "explanation": "The first statement destroys the old items[i], so both positions end up holding the same value."
-        },
-        {
-          "text": "temp = items[i]; items[j] = items[i]; items[i] = temp",
-          "misconception": "Puts the saved value back where it came from",
-          "explanation": "The last statement writes the saved value back into items[i], so items[i] never changes."
-        },
-        {
-          "text": "temp = items[i]; items[i] = temp; items[j] = temp",
-          "misconception": "Never copies the second value",
-          "explanation": "The old value of items[j] is never copied anywhere, so it is lost."
-        }
-      ],
-      "correctIndex": 0
-    },
-    {
-      "conceptName": "Comparing values",
-      "prompt": "items[0] is 4 and items[1] is 4. Which condition is true?",
-      "options": [
-        {
-          "text": "items[0] > items[1]",
-          "misconception": "Treats > as including equal values",
-          "explanation": "> is false when the two values are equal."
-        },
-        {
-          "text": "items[0] >= items[1]",
-          "misconception": null,
-          "explanation": null
-        },
-        {
-          "text": "items[0] < items[1]",
-          "misconception": "Treats < as including equal values",
-          "explanation": "< is false when the two values are equal."
-        },
-        {
-          "text": "items[0] != items[1]",
-          "misconception": "Reads != as \"equal to\"",
-          "explanation": "!= is true only when the two values differ."
+          "misconception": "Counting outer loop iterations only",
+          "explanation": "You only counted how many times the outer loop runs."
         }
       ],
       "correctIndex": 1
     },
     {
-      "conceptName": "Comparing values",
-      "prompt": "A list is being sorted into ascending order. Which condition should trigger a swap of the neighbours items[k] and items[k+1]?",
+      "conceptName": "Nested loops",
+      "prompt": "In a nested loop structure where outer loop i runs 3 times (0 to 2) and inner loop j runs 3 times (0 to 2), what pair of (i, j) values is processed on the 3rd total iteration of the inner loop body?",
       "options": [
         {
-          "text": "items[k] < items[k+1]",
-          "misconception": "Reverses the comparison for ascending order",
-          "explanation": "This would swap pairs that are already in ascending order."
-        },
-        {
-          "text": "items[k] == items[k+1]",
-          "misconception": "Swaps equal items",
-          "explanation": "Equal neighbours are already in order; swapping them changes nothing."
-        },
-        {
-          "text": "k > k+1",
-          "misconception": "Compares positions instead of values",
-          "explanation": "This compares the two positions, not the items stored there, and it is never true."
-        },
-        {
-          "text": "items[k] > items[k+1]",
+          "text": "(0, 2)",
           "misconception": null,
           "explanation": null
+        },
+        {
+          "text": "(2, 2)",
+          "misconception": "Synchronous increment assumption",
+          "explanation": "Assuming both i and j increment simultaneously on every step."
+        },
+        {
+          "text": "(1, 0)",
+          "misconception": "Premature outer loop increment",
+          "explanation": "Thinking the outer loop increments before the inner loop completes its range."
+        },
+        {
+          "text": "(1, 1)",
+          "misconception": "Diagonal iteration belief",
+          "explanation": "Assuming the loop only processes pairs where i equals j."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 0
     }
   ]
 }

@@ -7,7 +7,70 @@ import { buildQuizEvidence } from "@/lib/queries/build-quiz-evidence";
 import {
   GenerateAssessmentRequest,
   type GenerateAssessmentResponse,
+  type QuestionOption,
 } from "@/lib/schemas";
+
+type ConceptRow = {
+  id: string;
+  lessonId: string;
+  name: string;
+  kind: "prerequisite" | "objective";
+};
+
+type LlmQuestion = {
+  conceptName: string;
+  prompt: string;
+  options: QuestionOption[];
+  correctIndex: number;
+};
+
+/** Map LLM questions onto DB concepts even when names differ slightly. */
+function questionsForConcepts(
+  questions: LlmQuestion[],
+  concepts: ConceptRow[],
+): {
+  conceptId: string;
+  prompt: string;
+  options: QuestionOption[];
+  correctIndex: number;
+}[] {
+  const used = new Set<number>();
+  const out: {
+    conceptId: string;
+    prompt: string;
+    options: QuestionOption[];
+    correctIndex: number;
+  }[] = [];
+
+  for (const concept of concepts) {
+    const matches = questions
+      .map((q, index) => ({ q, index }))
+      .filter(
+        ({ q, index }) =>
+          !used.has(index) &&
+          q.conceptName.toLowerCase() === concept.name.toLowerCase(),
+      );
+    const picked =
+      matches.length > 0
+        ? matches.slice(0, 2)
+        : questions
+            .map((q, index) => ({ q, index }))
+            .filter(({ index }) => !used.has(index))
+            .slice(0, 2);
+
+    for (const { q, index } of picked) {
+      used.add(index);
+      out.push({
+        conceptId: concept.id,
+        prompt: q.prompt,
+        options: q.options,
+        correctIndex: q.correctIndex,
+      });
+    }
+  }
+
+  return out;
+}
 
 export async function POST(
   request: Request,
@@ -24,92 +87,98 @@ export async function POST(
     return NextResponse.json(body);
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    where: { id: lessonId },
-    include: { concepts: true },
-  });
-  if (!lesson) return jsonError("Lesson not found", 404);
-
-  let concepts = lesson.concepts;
-  if (parsed.data.kind === "pre") {
-    const ids = parsed.data.conceptIds;
-    concepts = concepts.filter(
-      (c) =>
-        c.kind === "prerequisite" &&
-        (!ids || ids.length === 0 || ids.includes(c.id)),
-    );
-  } else {
-    const pre = await prisma.assessment.findUnique({
-      where: { lessonId_kind: { lessonId, kind: "pre" } },
-      include: {
-        questions: { include: { concept: true, responses: true } },
-        lesson: { include: { course: { include: { students: true } } } },
-      },
+  try {
+    const lesson = await prisma.lesson.findUnique({
+      where: { id: lessonId },
+      include: { concepts: true },
     });
-    const objectives = concepts.filter((c) => c.kind === "objective");
-    let weak = concepts.filter((c) => c.kind === "prerequisite").slice(0, 1);
-    if (pre) {
-      const evidence = buildQuizEvidence(pre);
-      void computeParticipation(evidence);
-      weak = selectWeakPrerequisites(evidence).map((ref) => {
-        const found = concepts.find((c) => c.id === ref.id);
-        return (
-          found ?? {
-            id: ref.id,
-            lessonId,
-            name: ref.name,
-            kind: "prerequisite" as const,
-          }
-        );
-      });
-    }
-    const byId = new Map(
-      [...objectives, ...weak].map((c) => [c.id, c] as const),
-    );
-    concepts = [...byId.values()];
-  }
+    if (!lesson) return jsonError("Lesson not found", 404);
 
-  const llm = await generateAssessment(
-    concepts.map((c) => ({ name: c.name, kind: c.kind })),
-    parsed.data.kind,
-  );
-
-  const assessment = await prisma.$transaction(
-    async (tx) => {
-      const existing = await tx.assessment.findUnique({
-        where: { lessonId_kind: { lessonId, kind: parsed.data.kind } },
-      });
-      if (existing) {
-        await tx.question.deleteMany({ where: { assessmentId: existing.id } });
-        await tx.assessment.delete({ where: { id: existing.id } });
-      }
-
-      const created = await tx.assessment.create({
-        data: {
-          lessonId,
-          kind: parsed.data.kind,
-          status: "draft",
+    let concepts: ConceptRow[] = lesson.concepts;
+    if (parsed.data.kind === "pre") {
+      const ids = parsed.data.conceptIds;
+      concepts = concepts.filter(
+        (c) =>
+          c.kind === "prerequisite" &&
+          (!ids || ids.length === 0 || ids.includes(c.id)),
+      );
+    } else {
+      const pre = await prisma.assessment.findUnique({
+        where: { lessonId_kind: { lessonId, kind: "pre" } },
+        include: {
+          questions: { include: { concept: true, responses: true } },
+          lesson: { include: { course: { include: { students: true } } } },
         },
       });
-
-      for (const question of llm.questions) {
-        const concept = concepts.find((c) => c.name === question.conceptName);
-        if (!concept) continue;
-        await tx.question.create({
-          data: {
-            assessmentId: created.id,
-            conceptId: concept.id,
-            prompt: question.prompt,
-            options: question.options,
-            correctIndex: question.correctIndex,
-          },
+      const objectives = concepts.filter((c) => c.kind === "objective");
+      let weak = concepts.filter((c) => c.kind === "prerequisite").slice(0, 1);
+      if (pre) {
+        const evidence = buildQuizEvidence(pre);
+        void computeParticipation(evidence);
+        weak = selectWeakPrerequisites(evidence).map((ref) => {
+          const found = concepts.find((c) => c.id === ref.id);
+          return (
+            found ?? {
+              id: ref.id,
+              lessonId,
+              name: ref.name,
+              kind: "prerequisite" as const,
+            }
+          );
         });
       }
-      return created;
-    },
-    { timeout: 60_000 },
-  );
+      const byId = new Map(
+        [...objectives, ...weak].map((c) => [c.id, c] as const),
+      );
+      concepts = [...byId.values()];
+    }
 
-  const body: GenerateAssessmentResponse = { assessmentId: assessment.id };
-  return NextResponse.json(body);
+    if (concepts.length === 0) {
+      return jsonError("No concepts selected for this quiz", 400);
+    }
+
+    const llm = await generateAssessment(
+      concepts.map((c) => ({ name: c.name, kind: c.kind })),
+      parsed.data.kind,
+    );
+
+    const rows = questionsForConcepts(llm.questions, concepts);
+    if (rows.length === 0) {
+      return jsonError("Quiz generation returned no usable questions", 502);
+    }
+
+    const existing = await prisma.assessment.findUnique({
+      where: { lessonId_kind: { lessonId, kind: parsed.data.kind } },
+    });
+    if (existing) {
+      await prisma.question.deleteMany({
+        where: { assessmentId: existing.id },
+      });
+      await prisma.assessment.delete({ where: { id: existing.id } });
+    }
+
+    const created = await prisma.assessment.create({
+      data: {
+        lessonId,
+        kind: parsed.data.kind,
+        status: "draft",
+        questions: {
+          create: rows.map((row) => ({
+            conceptId: row.conceptId,
+            prompt: row.prompt,
+            options: row.options,
+            correctIndex: row.correctIndex,
+          })),
+        },
+      },
+    });
+
+    const body: GenerateAssessmentResponse = { assessmentId: created.id };
+    return NextResponse.json(body);
+  } catch (error) {
+    console.error("POST /api/lessons/[id]/assessments failed", error);
+    const message =
+      error instanceof Error ? error.message : "Could not generate assessment";
+    return jsonError(message, 500);
+  }
 }

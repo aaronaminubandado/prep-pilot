@@ -17,27 +17,32 @@ import {
 } from "@/lib/analytics";
 import { prisma } from "@/lib/db";
 import { deriveLessonStatus } from "@/lib/lesson-status";
+import { generateReviewGuide, generateStudentHandout } from "@/lib/llm";
 import {
   AnalysisView,
   AssessmentKind,
   CourseView,
   CoursesView,
   InsightsView,
+  LessonBriefView,
   QuizBuilderView,
   ResultsView,
+  StudentHandout,
   StudentQuizView,
   type AnalysisView as AnalysisViewType,
   type AssessmentKind as AssessmentKindType,
   type CourseView as CourseViewType,
   type CoursesView as CoursesViewType,
   type InsightsView as InsightsViewType,
+  type LessonBriefView as LessonBriefViewType,
   type QuestionOption,
   type QuizBuilderView as QuizBuilderViewType,
   type ResultsView as ResultsViewType,
+  type StudentHandout as StudentHandoutType,
   type StudentQuizView as StudentQuizViewType,
 } from "@/lib/schemas";
 import { buildQuizEvidence } from "./build-quiz-evidence";
-import { isDataMock, loadViewFixture, notImplemented } from "./load-fixture";
+import { isDataMock, loadViewFixture } from "./load-fixture";
 
 export async function getCourses(): Promise<CoursesViewType> {
   if (isDataMock()) {
@@ -412,7 +417,23 @@ export async function getResultsView(
   });
 
   if (!pre || !post) {
-    notImplemented("getResultsView without pre and post assessments");
+    return ResultsView.parse({
+      lesson: {
+        id: lesson.id,
+        courseId: lesson.courseId,
+        courseName: lesson.course.name,
+        order: lesson.order,
+        title: lesson.title,
+        status: deriveLessonStatus(lesson.assessments),
+      },
+      participation: { rosterSize: 0, answered: 0, missing: [] },
+      comparisons: [],
+      prePostChanges: [],
+      unclosedGaps: [],
+      misconceptions: [],
+      notYetLearned: [],
+      notes: null,
+    });
   }
 
   const preEvidence = buildQuizEvidence(pre);
@@ -514,6 +535,106 @@ export async function getStudentQuiz(
       options: (q.options as QuestionOption[]).map((o) => o.text),
     })),
   });
+}
+
+/** Stretch: one-page printable brief for the teacher. */
+export async function getLessonBrief(
+  lessonId: string,
+): Promise<LessonBriefViewType> {
+  if (isDataMock()) {
+    return loadViewFixture("lesson-brief.json", LessonBriefView);
+  }
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    include: {
+      course: true,
+      assessments: true,
+      concepts: true,
+      sections: {
+        orderBy: { order: "asc" },
+        include: { findings: true },
+      },
+    },
+  });
+  if (!lesson) throw new Error("Lesson not found");
+
+  return LessonBriefView.parse({
+    lesson: {
+      id: lesson.id,
+      courseId: lesson.courseId,
+      courseName: lesson.course.name,
+      order: lesson.order,
+      title: lesson.title,
+      status: deriveLessonStatus(lesson.assessments),
+    },
+    objectives: lesson.objectives,
+    prerequisites: lesson.concepts
+      .filter((c) => c.kind === "prerequisite")
+      .map((c) => c.name),
+    objectivesConcepts: lesson.concepts
+      .filter((c) => c.kind === "objective")
+      .map((c) => c.name),
+    acceptedFindings: lesson.sections.flatMap((section) =>
+      section.findings
+        .filter((f) => f.teacherStatus === "accepted")
+        .map((f) => ({
+          sectionTitle: section.title,
+          type: f.type,
+          severity: f.severity,
+          suggestion: f.suggestion,
+          draft: f.draft,
+        })),
+    ),
+    sectionOutline: lesson.sections.map((section) => {
+      const open = section.findings.filter(
+        (f) => f.teacherStatus !== "dismissed",
+      );
+      return {
+        order: section.order,
+        title: section.title,
+        risk: open.reduce((max, f) => Math.max(max, f.severity), 0),
+      };
+    }),
+  });
+}
+
+/** Stretch: student handout derived from the review guide. */
+export async function getStudentHandout(
+  lessonId: string,
+): Promise<StudentHandoutType> {
+  if (isDataMock()) {
+    return loadViewFixture("student-handout.json", StudentHandout);
+  }
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    include: {
+      course: { include: { lessons: { orderBy: { order: "asc" } } } },
+      concepts: true,
+      sections: { orderBy: { order: "asc" } },
+    },
+  });
+  if (!lesson) throw new Error("Lesson not found");
+
+  const previous = lesson.course.lessons
+    .filter((l) => l.order < lesson.order)
+    .at(-1);
+  const guide = await generateReviewGuide(
+    previous?.title ?? "Previous lesson",
+    {
+      concepts: lesson.concepts.map((c) => ({
+        name: c.name,
+        kind: c.kind as "prerequisite" | "objective",
+      })),
+      sections: lesson.sections.map((s) => ({
+        title: s.title,
+        text: s.text.length > 0 ? s.text : s.title,
+        teaches: [] as string[],
+        reliesOn: [] as string[],
+        findings: [],
+      })),
+    },
+  );
+  return StudentHandout.parse(generateStudentHandout(guide, lesson.title));
 }
 
 // Re-export for routes that need class stats helpers without circular imports.

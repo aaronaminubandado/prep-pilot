@@ -1,9 +1,21 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { AppShell } from "@/components/app-shell";
 import { AddCourseDialog } from "@/components/add-course-dialog";
+import { PageFallback } from "@/components/page-fallback";
 import { getCourses } from "@/lib/queries";
 
-export default async function CourseDashboardPage() {
+export default function CourseDashboardPage() {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <CourseDashboardBody />
+    </Suspense>
+  );
+}
+
+async function CourseDashboardBody() {
+  await connection();
   const data = await getCourses();
 
   return (

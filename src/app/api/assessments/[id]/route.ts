@@ -26,37 +26,61 @@ export async function PATCH(
     return NextResponse.json(body);
   }
 
-  const assessment = await prisma.assessment.findUnique({ where: { id } });
+  const assessment = await prisma.assessment.findUnique({
+    where: { id },
+    include: { questions: { select: { id: true } } },
+  });
   if (!assessment) return jsonError("Assessment not found", 404);
 
   if (parsed.data.questions && assessment.status !== "draft") {
     return jsonError("Questions can only be edited while draft", 400);
   }
 
-  await prisma.$transaction(async (tx) => {
-    if (parsed.data.questions) {
-      const keepIds = parsed.data.questions.map((q) => q.id);
-      await tx.question.deleteMany({
-        where: { assessmentId: id, id: { notIn: keepIds } },
-      });
-      for (const question of parsed.data.questions) {
-        await tx.question.update({
-          where: { id: question.id },
-          data: {
-            prompt: question.prompt,
-            options: question.options,
-            correctIndex: question.correctIndex,
-          },
+  if (parsed.data.questions) {
+    const existingIds = new Set(assessment.questions.map((q) => q.id));
+    const missing = parsed.data.questions.filter((q) => !existingIds.has(q.id));
+    if (missing.length > 0) {
+      return jsonError(
+        "Some questions are out of date (quiz was regenerated). Refresh the page and try again.",
+        409,
+      );
+    }
+  }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (parsed.data.questions) {
+        const keepIds = parsed.data.questions.map((q) => q.id);
+        await tx.question.deleteMany({
+          where: { assessmentId: id, id: { notIn: keepIds } },
+        });
+        for (const question of parsed.data.questions) {
+          const result = await tx.question.updateMany({
+            where: { id: question.id, assessmentId: id },
+            data: {
+              prompt: question.prompt,
+              options: question.options,
+              correctIndex: question.correctIndex,
+            },
+          });
+          if (result.count !== 1) {
+            throw new Error(`Question ${question.id} could not be updated`);
+          }
+        }
+      }
+      if (parsed.data.status) {
+        await tx.assessment.update({
+          where: { id },
+          data: { status: parsed.data.status },
         });
       }
-    }
-    if (parsed.data.status) {
-      await tx.assessment.update({
-        where: { id },
-        data: { status: parsed.data.status },
-      });
-    }
-  });
+    });
+  } catch (error) {
+    console.error("PATCH /api/assessments/[id] failed", error);
+    const message =
+      error instanceof Error ? error.message : "Could not update assessment";
+    return jsonError(message, 500);
+  }
 
   const updated = await prisma.assessment.findUniqueOrThrow({ where: { id } });
   const body: UpdateAssessmentResponse = {

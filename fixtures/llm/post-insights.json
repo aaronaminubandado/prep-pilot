@@ -1,24 +1,24 @@
 {
   "notes": [
     {
-      "conceptName": "Comparing algorithm efficiency",
-      "likelyCause": "Best case, worst case and Big-O were introduced together in one short section, and the class came in with a gap in nested loops, which counting comparisons depends on.",
-      "change": "Start the next lesson by counting the comparisons for a four-item array by hand, then bring Big-O back as a summary of that count."
-    },
-    {
-      "conceptName": "Insertion sort",
-      "likelyCause": "Harder than predicted. The section has a single worked example in which the item stops mid-array, and many students stopped shifting after one step.",
-      "change": "Trace two more insertions step by step, including one where the item travels all the way to the front, before the next lesson builds on it."
+      "conceptName": "Bubble sort",
+      "likelyCause": "Students struggled with the nested iteration logic and adjacent element comparisons, leading to implementation errors.",
+      "change": "Provide visual walkthroughs of the inner loop boundary shrinking and trace the array swaps step-by-step."
     },
     {
       "conceptName": "Selection sort",
-      "likelyCause": "Students applied bubble sort's neighbour swaps to selection sort, which matches the abrupt transition flagged between the two sections.",
-      "change": "Open with a side-by-side trace of one pass of each algorithm on the same array."
+      "likelyCause": "Confusion regarding tracking the minimum index versus swapping elements immediately during the inner traversal.",
+      "change": "Use pseudo-code tracing exercises to clearly separate the phase of finding the minimum from the phase of swapping."
     },
     {
-      "conceptName": "Bubble sort",
-      "likelyCause": "Easier than predicted. The plain-words note on O(n²) added after the analysis removed the main obstacle in this section.",
-      "change": "No change needed. Reuse the same trace format when introducing later algorithms."
+      "conceptName": "Insertion sort",
+      "likelyCause": "Difficulty understanding how the sorted and unsorted portions of the array interact and how elements shift right.",
+      "change": "Incorporate kinesthetic or card-sorting activities to demonstrate shifting elements in a physical array."
+    },
+    {
+      "conceptName": "Algorithm efficiency comparison",
+      "likelyCause": "Prerequisite gaps in array indexing and off-by-one errors made it challenging to analyze nested loop bounds for Big-O analysis.",
+      "change": "Review array boundary conditions and indices using practice prompts addressing off-by-one errors before comparing efficiencies."
     }
   ]
 }

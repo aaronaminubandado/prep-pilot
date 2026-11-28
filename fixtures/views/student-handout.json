@@ -1,0 +1,11 @@
+{
+  "previousLessonTitle": "Variables and loops",
+  "newLessonTitle": "Introduction to Sorting Algorithms",
+  "items": [
+    {
+      "conceptName": "Nested loops",
+      "remember": "Before we start \"Introduction to Sorting Algorithms\", revisit Nested loops. Several students still had a gap after the pre-quiz.",
+      "tryThis": "Trace a 3-by-3 nested loop on paper and count the inner-body runs."
+    }
+  ]
+}

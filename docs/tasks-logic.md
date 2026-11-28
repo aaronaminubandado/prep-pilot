@@ -37,30 +37,30 @@ The backend person calls your functions from hour 3, so signatures come before r
 
 Hour 3-8:
 
-- [ ] Your own Gemini API key in `.env` (free; limits are per project)
+- [x] Your own Gemini API key in `.env` (free; limits are per project)
 - [x] `src/lib/llm/models.ts` reading `LLM_MODEL_STRONG` and `LLM_MODEL_LIGHT`
 - [x] Shared helper: call the model, check the output against its shape, retry once on failure
 - [x] `scripts/`: model check on the demo lesson, free Gemini model against one paid model
-- [ ] Read both outputs, check every answer key by hand, set `LLM_MODEL_STRONG`
-- [ ] Live `analyzeMaterial`
-- [ ] Live `generateAssessment` for `pre` and `post`
+- [x] Read both outputs, check every answer key by hand, set `LLM_MODEL_STRONG`
+- [x] Live `analyzeMaterial`
+- [x] Live `generateAssessment` for `pre` and `post`
 
 Hour 8-16:
 
-- [ ] Live `draftFix`
-- [ ] Live `generatePreInsights`, dropping recommendations that name a section or concept that does not exist
-- [ ] Live `generatePostInsights`
-- [ ] Replace the hand-written files in `fixtures/llm/` with the chosen model's real outputs
-- [ ] Tell the backend person each time a function goes live
+- [x] Live `draftFix`
+- [x] Live `generatePreInsights`, dropping recommendations that name a section or concept that does not exist
+- [x] Live `generatePostInsights`
+- [x] Replace the hand-written files in `fixtures/llm/` with the chosen model's real outputs
+- [x] Tell the backend person each time a function goes live
 
 ## Integration (from hour 8, with the other two)
 
-- [ ] Run the lesson upload and both quiz generations with `LLM_MOCK` off on the demo lesson and read the results on screen
-- [ ] Full demo script at hour 16
-- [ ] Full demo script at hour 22
+- [x] Run the lesson upload and both quiz generations with `LLM_MOCK` off on the demo lesson and read the results on screen
+- [x] Full demo script at hour 16
+- [x] Full demo script at hour 22
 
 ## Stretch, in order
 
 - [x] `generateReviewGuide`
 - [x] `generateGroupExercises`
-- [ ] Student handout version of the review guide
+- [x] Student handout version of the review guide

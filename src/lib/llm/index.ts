@@ -53,6 +53,8 @@ function resolveModel(ref: LlmModelRef): LanguageModel {
   }
 }
 
+const LLM_ATTEMPT_TIMEOUT_MS = 90_000;
+
 async function callWithSchema<T>(
   ref: LlmModelRef,
   schema: z.ZodType<T>,
@@ -66,6 +68,7 @@ async function callWithSchema<T>(
         model,
         prompt,
         output: Output.object({ schema }),
+        abortSignal: AbortSignal.timeout(LLM_ATTEMPT_TIMEOUT_MS),
       });
       return schema.parse(output);
     } catch (error) {
@@ -86,7 +89,10 @@ async function callOrMock<T>(
   }
   try {
     return await callWithSchema(ref, schema, prompt);
-  } catch {
+  } catch (error) {
+    if (process.env.LLM_DEBUG === "1") {
+      console.error(`[llm] ${filename} live call failed; using fixture`, error);
+    }
     return loadLlmFixture(filename, schema);
   }
 }
@@ -222,6 +228,29 @@ export async function generateReviewGuide(
         suggestion: "Open with a short warm-up before new material.",
       },
     ],
+  };
+}
+
+/** Stretch: student-facing wording of a teacher review guide. */
+export function generateStudentHandout(
+  guide: {
+    previousLessonTitle: string;
+    items: { conceptName: string; reason: string; suggestion: string }[];
+  },
+  newLessonTitle: string,
+): {
+  previousLessonTitle: string;
+  newLessonTitle: string;
+  items: { conceptName: string; remember: string; tryThis: string }[];
+} {
+  return {
+    previousLessonTitle: guide.previousLessonTitle,
+    newLessonTitle,
+    items: guide.items.map((item) => ({
+      conceptName: item.conceptName,
+      remember: `Before we start "${newLessonTitle}", revisit ${item.conceptName}. ${item.reason}`,
+      tryThis: item.suggestion,
+    })),
   };
 }
 

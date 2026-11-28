@@ -13,7 +13,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:seed": "tsx prisma/seed.ts",
-    "model-check": "tsx scripts/model-check.ts"
+    "model-check": "tsx scripts/model-check.ts",
+    "live-llm-capture": "tsx scripts/live-llm-capture.ts",
+    "demo-walk": "tsx scripts/demo-walk.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

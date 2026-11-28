@@ -527,6 +527,47 @@ export const ReviewGuide = z.object({
 });
 export type ReviewGuide = z.infer<typeof ReviewGuide>;
 
+/** Stretch. One-page printable lesson brief for the teacher. */
+export const LessonBriefView = z.object({
+  lesson: LessonHeader,
+  objectives: z.array(z.string()),
+  prerequisites: z.array(z.string()),
+  objectivesConcepts: z.array(z.string()),
+  acceptedFindings: z.array(
+    z.object({
+      sectionTitle: z.string(),
+      type: FindingType,
+      severity: Severity,
+      suggestion: z.string(),
+      draft: z.string().nullable(),
+    }),
+  ),
+  sectionOutline: z.array(
+    z.object({
+      order: Count,
+      title: z.string(),
+      /** Highest open finding severity; 0 = none. */
+      risk: z.number().int().min(0).max(3),
+    }),
+  ),
+});
+export type LessonBriefView = z.infer<typeof LessonBriefView>;
+
+/** Stretch. Student-facing version of the review guide. */
+export const StudentHandout = z.object({
+  previousLessonTitle: z.string(),
+  newLessonTitle: z.string(),
+  items: z.array(
+    z.object({
+      conceptName: z.string(),
+      /** Plain language for students, no gap counts. */
+      remember: z.string(),
+      tryThis: z.string(),
+    }),
+  ),
+});
+export type StudentHandout = z.infer<typeof StudentHandout>;
+
 /** Screen 4. getAnalysisView(lessonId) */
 export const AnalysisView = z.object({
   lesson: LessonHeader,

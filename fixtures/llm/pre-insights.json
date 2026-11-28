@@ -1,28 +1,22 @@
 {
   "recommendations": [
     {
-      "targetKind": "section",
-      "target": "Best case, worst case and Big-O",
-      "action": "Split this section in two. Teach best case and worst case first, using the comparison counts from the previous section, and introduce Big-O notation only after that. Move stability and in-place sorting to the end.",
-      "evidence": "Highest predicted difficulty of the four objectives (high): the section has a severity 3 concept-density finding, and 9 of 22 students have a gap in nested loops, which it relies on."
-    },
-    {
       "targetKind": "concept",
-      "target": "Nested loops",
-      "action": "Open the lesson with a five-minute recap: trace a 3-by-4 nested loop on the board and count together how often the inner body runs, then repeat with an inner loop that gets shorter on each pass.",
-      "evidence": "9 of 22 have a gap in nested loops, and 7 of 22 added the two loop counts instead of multiplying them."
-    },
-    {
-      "targetKind": "concept",
-      "target": "Swapping two values",
-      "action": "Before the bubble sort section, show a swap with a temporary variable step by step, writing the value of each variable after every statement.",
-      "evidence": "7 of 22 have a gap in swapping two values, and 9 of 22 expected two plain assignments to swap them."
+      "target": "Array indexing",
+      "action": "Review basic array indexing fundamentals and address off-by-one errors with targeted practice.",
+      "evidence": "8 students have gaps in Array indexing with a 44.4% gap rate, and 5 students exhibited off-by-one misconceptions."
     },
     {
       "targetKind": "group",
-      "target": "Needs support",
-      "action": "Pair each of these students with a Ready to extend partner for the bubble sort trace, and check in with them before moving on to selection sort.",
-      "evidence": "6 of 22 students got fewer than half of the prerequisite questions right, and all 6 have a gap in two or more prerequisites."
+      "target": "needs_support",
+      "action": "Provide small-group guided instruction focusing on prerequisite concepts like Array indexing and Nested loops before advancing to sorting algorithms.",
+      "evidence": "8 students are currently in the needs_support readiness group."
+    },
+    {
+      "targetKind": "section",
+      "target": "Bubble sort",
+      "action": "Add a visual diagram and step-by-step worked examples to illustrate neighbor swapping and bubbling.",
+      "evidence": "8 students have learning gaps in Bubble sort and the text lacks concrete examples for visualization."
     }
   ]
 }

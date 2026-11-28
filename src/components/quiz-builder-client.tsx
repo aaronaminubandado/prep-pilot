@@ -18,22 +18,41 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
     if (!assessmentId) return;
     setBusy(true);
     try {
+      const payload: {
+        questions?: {
+          id: string;
+          prompt: string;
+          options: (typeof questions)[number]["options"];
+          correctIndex: number;
+        }[];
+        status?: "open" | "closed";
+      } = {};
+      if (questions.length > 0 && status === "draft") {
+        payload.questions = questions.map((q) => ({
+          id: q.id,
+          prompt: q.prompt,
+          options: q.options,
+          correctIndex: q.correctIndex,
+        }));
+      }
+      if (nextStatus) payload.status = nextStatus;
+
       const res = await fetch(`/api/assessments/${assessmentId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          questions: questions.map((q) => ({
-            id: q.id,
-            prompt: q.prompt,
-            options: q.options,
-            correctIndex: q.correctIndex,
-          })),
-          status: nextStatus,
-        }),
+        body: JSON.stringify(payload),
       });
-      const json = (await res.json()) as { status?: string; error?: string };
+      const raw = await res.text();
+      let json: { status?: string; error?: string } = {};
+      try {
+        json = raw ? (JSON.parse(raw) as typeof json) : {};
+      } catch {
+        toast.error(`Save failed (${res.status})`);
+        return;
+      }
       if (!res.ok) {
         toast.error(json.error ?? "Save failed");
+        if (res.status === 409) router.refresh();
         return;
       }
       if (json.status) setStatus(json.status as typeof status);

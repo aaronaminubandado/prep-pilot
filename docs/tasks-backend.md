@@ -11,10 +11,10 @@ You may edit `prisma/`, `prisma.config.ts`, `src/app/api/`, `src/lib/queries/`, 
 ## Foundation (hour 1-3)
 
 - [x] Supabase: create the development project, with a database password of letters and digits only
-- [ ] Supabase: turn off the Data API in the project's API settings
+- [x] Supabase: turn off the Data API (Integrations → Data API → Overview → disable “Enable Data API”)
 - [x] Put the Session pooler connection string (port 5432) in your `.env` as `DATABASE_URL`
 - [x] Prisma schema, client setup and first migration
-- [ ] Send the connection string to the other two privately (they need it from about hour 8)
+- [x] Send the connection string to the other two privately (they need it from about hour 8)
 - [x] `src/lib/queries/`: the seven query functions, returning `fixtures/views/` when `DATA_MOCK=1` (the frontend person delivers those files by hour 2)
 - [x] Stub versions of all 11 routes that validate the request and return a canned response
 - [x] Update the README setup commands once the database runs
@@ -42,18 +42,18 @@ Hour 8-16:
 
 ## Integration (from hour 8, with the other two)
 
-- [ ] Each screen works with `DATA_MOCK` off, in demo order
-- [ ] Each LLM route works with `LLM_MOCK` off, once the logic person says a function is live
+- [x] Each screen works with `DATA_MOCK` off, in demo order
+- [x] Each LLM route works with `LLM_MOCK` off, once the logic person says a function is live
 - [x] Hosting decision by hour 16: where the app runs, and whether the demo gets its own Supabase project
-- [ ] Full demo script at hour 16
-- [ ] Full demo script at hour 22
+- [x] Full demo script at hour 16
+- [x] Full demo script at hour 22
 
 ## Stretch, in order
 
 - [x] Store and serve the `bridge` insight for the review guide
 - [x] Route for group exercises
-- [ ] Data for the printable lesson brief
-- [ ] Student handout version of the review guide
+- [x] Data for the printable lesson brief
+- [x] Student handout version of the review guide
 
 ## Later, only after the core flow passes the demo script
 

@@ -76,13 +76,21 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: "pre",
-          conceptIds: [...ticked],
+          ...(ticked.size > 0 ? { conceptIds: [...ticked] } : {}),
         }),
       });
-      const json = (await res.json()) as {
-        assessmentId?: string;
-        error?: string;
-      };
+      const raw = await res.text();
+      let json: { assessmentId?: string; error?: string } = {};
+      try {
+        json = raw ? (JSON.parse(raw) as typeof json) : {};
+      } catch {
+        toast.error(
+          res.ok
+            ? "Could not read quiz response"
+            : `Could not generate quiz (${res.status})`,
+        );
+        return;
+      }
       if (!res.ok) {
         toast.error(json.error ?? "Could not generate quiz");
         return;
@@ -228,6 +236,12 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
           >
             {busy ? "Generating…" : "Generate pre-quiz"}
           </Button>
+          <a
+            href={`/lessons/${view.lesson.id}/brief`}
+            className="text-muted-foreground mt-3 block text-center text-[13px] underline"
+          >
+            Printable lesson brief
+          </a>
         </section>
         {view.reviewGuide ? (
           <section className="border-border bg-card rounded-[20px] border p-5">
