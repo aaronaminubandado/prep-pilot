@@ -42,8 +42,8 @@ Hour 8-16:
 
 ## Integration (from hour 8, with the other two)
 
-- [x] Each screen works with `DATA_MOCK` off, in demo order
-- [x] Each LLM route works with `LLM_MOCK` off, once the logic person says a function is live
+- [ ] Each screen works with `DATA_MOCK` off, in demo order
+- [ ] Each LLM route works with `LLM_MOCK` off, once the logic person says a function is live
 - [x] Hosting decision by hour 16: where the app runs, and whether the demo gets its own Supabase project
 - [ ] Full demo script at hour 16
 - [ ] Full demo script at hour 22

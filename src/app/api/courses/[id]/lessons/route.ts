@@ -66,65 +66,68 @@ export async function POST(
   const nextOrder =
     course.lessons.reduce((max, l) => Math.max(max, l.order), 0) + 1;
 
-  const lesson = await prisma.$transaction(async (tx) => {
-    const created = await tx.lesson.create({
-      data: {
-        courseId,
-        order: nextOrder,
-        title: fields.data.title,
-        objectives: fields.data.objectives,
-        rawText,
-      },
-    });
-
-    const conceptIds = new Map<string, string>();
-    for (const concept of analysis.concepts) {
-      const row = await tx.concept.create({
+  const lesson = await prisma.$transaction(
+    async (tx) => {
+      const created = await tx.lesson.create({
         data: {
-          lessonId: created.id,
-          name: concept.name,
-          kind: concept.kind,
+          courseId,
+          order: nextOrder,
+          title: fields.data.title,
+          objectives: fields.data.objectives,
+          rawText,
         },
       });
-      conceptIds.set(concept.name, row.id);
-    }
 
-    let order = 1;
-    for (const section of analysis.sections) {
-      const sectionRow = await tx.section.create({
-        data: {
-          lessonId: created.id,
-          order,
-          title: section.title,
-          text: section.text,
-        },
-      });
-      order += 1;
-
-      const linked = [...section.teaches, ...section.reliesOn];
-      for (const name of linked) {
-        const conceptId = conceptIds.get(name);
-        if (!conceptId) continue;
-        await tx.sectionConcept.create({
-          data: { sectionId: sectionRow.id, conceptId },
-        });
-      }
-
-      for (const finding of section.findings) {
-        await tx.finding.create({
+      const conceptIds = new Map<string, string>();
+      for (const concept of analysis.concepts) {
+        const row = await tx.concept.create({
           data: {
-            sectionId: sectionRow.id,
-            type: finding.type,
-            severity: finding.severity,
-            explanation: finding.explanation,
-            suggestion: finding.suggestion,
+            lessonId: created.id,
+            name: concept.name,
+            kind: concept.kind,
           },
         });
+        conceptIds.set(concept.name, row.id);
       }
-    }
 
-    return created;
-  });
+      let order = 1;
+      for (const section of analysis.sections) {
+        const sectionRow = await tx.section.create({
+          data: {
+            lessonId: created.id,
+            order,
+            title: section.title,
+            text: section.text,
+          },
+        });
+        order += 1;
+
+        const linked = [...section.teaches, ...section.reliesOn];
+        for (const name of linked) {
+          const conceptId = conceptIds.get(name);
+          if (!conceptId) continue;
+          await tx.sectionConcept.create({
+            data: { sectionId: sectionRow.id, conceptId },
+          });
+        }
+
+        for (const finding of section.findings) {
+          await tx.finding.create({
+            data: {
+              sectionId: sectionRow.id,
+              type: finding.type,
+              severity: finding.severity,
+              explanation: finding.explanation,
+              suggestion: finding.suggestion,
+            },
+          });
+        }
+      }
+
+      return created;
+    },
+    { timeout: 60_000 },
+  );
 
   const body: CreateLessonResponse = { lessonId: lesson.id };
   return NextResponse.json(body);

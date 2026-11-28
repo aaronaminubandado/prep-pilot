@@ -74,38 +74,41 @@ export async function POST(
     parsed.data.kind,
   );
 
-  const assessment = await prisma.$transaction(async (tx) => {
-    const existing = await tx.assessment.findUnique({
-      where: { lessonId_kind: { lessonId, kind: parsed.data.kind } },
-    });
-    if (existing) {
-      await tx.question.deleteMany({ where: { assessmentId: existing.id } });
-      await tx.assessment.delete({ where: { id: existing.id } });
-    }
+  const assessment = await prisma.$transaction(
+    async (tx) => {
+      const existing = await tx.assessment.findUnique({
+        where: { lessonId_kind: { lessonId, kind: parsed.data.kind } },
+      });
+      if (existing) {
+        await tx.question.deleteMany({ where: { assessmentId: existing.id } });
+        await tx.assessment.delete({ where: { id: existing.id } });
+      }
 
-    const created = await tx.assessment.create({
-      data: {
-        lessonId,
-        kind: parsed.data.kind,
-        status: "draft",
-      },
-    });
-
-    for (const question of llm.questions) {
-      const concept = concepts.find((c) => c.name === question.conceptName);
-      if (!concept) continue;
-      await tx.question.create({
+      const created = await tx.assessment.create({
         data: {
-          assessmentId: created.id,
-          conceptId: concept.id,
-          prompt: question.prompt,
-          options: question.options,
-          correctIndex: question.correctIndex,
+          lessonId,
+          kind: parsed.data.kind,
+          status: "draft",
         },
       });
-    }
-    return created;
-  });
+
+      for (const question of llm.questions) {
+        const concept = concepts.find((c) => c.name === question.conceptName);
+        if (!concept) continue;
+        await tx.question.create({
+          data: {
+            assessmentId: created.id,
+            conceptId: concept.id,
+            prompt: question.prompt,
+            options: question.options,
+            correctIndex: question.correctIndex,
+          },
+        });
+      }
+      return created;
+    },
+    { timeout: 60_000 },
+  );
 
   const body: GenerateAssessmentResponse = { assessmentId: assessment.id };
   return NextResponse.json(body);

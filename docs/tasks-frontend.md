@@ -36,7 +36,7 @@ You may edit `src/app/` except `src/app/api/`, and `src/components/`. You write 
 
 ## Integration (from hour 8, with the backend person)
 
-- [x] Each screen works with `DATA_MOCK` off, in demo order
+- [ ] Each screen works with `DATA_MOCK` off, in demo order
 - [ ] Full demo script at hour 16
 - [ ] Full demo script at hour 22
 

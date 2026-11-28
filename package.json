@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "model-check": "tsx scripts/model-check.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
