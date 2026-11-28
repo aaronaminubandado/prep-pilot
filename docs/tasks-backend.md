@@ -13,7 +13,7 @@ You may edit `prisma/`, `prisma.config.ts`, `src/app/api/`, `src/lib/queries/`, 
 - [ ] Supabase: create the development project, with a database password of letters and digits only
 - [ ] Supabase: turn off the Data API in the project's API settings
 - [ ] Put the Session pooler connection string (port 5432) in your `.env` as `DATABASE_URL`
-- [ ] Prisma schema, client setup and first migration
+- [x] Prisma schema, client setup and first migration
 - [ ] Send the connection string to the other two privately (they need it from about hour 8)
 - [ ] `src/lib/queries/`: the seven query functions, returning `fixtures/views/` when `DATA_MOCK=1` (the frontend person delivers those files by hour 2)
 - [ ] Stub versions of all 11 routes that validate the request and return a canned response

@@ -1,0 +1,213 @@
+// Prep Pilot data model. See docs/DESIGN.md "Data model".
+// Connection URL lives in prisma.config.ts (Prisma 7); not here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ConceptKind {
+  prerequisite
+  objective
+}
+
+enum FindingType {
+  unexplained_concept
+  missing_prerequisite
+  concept_density
+  needs_example
+  abrupt_transition
+  simplify
+}
+
+enum FindingStatus {
+  open
+  accepted
+  dismissed
+}
+
+enum AssessmentKind {
+  pre
+  post
+}
+
+enum AssessmentStatus {
+  draft
+  open
+  closed
+}
+
+enum InsightPhase {
+  pre
+  post
+  bridge
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  students Student[]
+  lessons  Lesson[]
+}
+
+model Student {
+  id          String   @id @default(cuid())
+  courseId    String
+  studentCode String
+  name        String
+  email       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  responses Response[]
+
+  @@unique([courseId, studentCode])
+  @@index([courseId])
+}
+
+model Lesson {
+  id         String   @id @default(cuid())
+  courseId   String
+  order      Int
+  title      String
+  objectives String[]
+  rawText    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sections    Section[]
+  concepts    Concept[]
+  assessments Assessment[]
+  insights    Insight[]
+
+  @@unique([courseId, order])
+  @@index([courseId])
+}
+
+model Section {
+  id       String @id @default(cuid())
+  lessonId String
+  order    Int
+  title    String
+  text     String
+
+  lesson   Lesson           @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  findings Finding[]
+  concepts SectionConcept[]
+
+  @@unique([lessonId, order])
+  @@index([lessonId])
+}
+
+model Concept {
+  id       String      @id @default(cuid())
+  lessonId String
+  name     String
+  kind     ConceptKind
+
+  lesson    Lesson           @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  sections  SectionConcept[]
+  questions Question[]
+
+  @@index([lessonId])
+}
+
+model SectionConcept {
+  sectionId String
+  conceptId String
+
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  concept Concept @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
+  @@id([sectionId, conceptId])
+}
+
+model Finding {
+  id            String        @id @default(cuid())
+  sectionId     String
+  type          FindingType
+  severity      Int
+  explanation   String
+  suggestion    String
+  teacherStatus FindingStatus @default(open)
+  draft         String        @default("")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@index([sectionId])
+}
+
+model Assessment {
+  id        String           @id @default(cuid())
+  lessonId  String
+  kind      AssessmentKind
+  status    AssessmentStatus @default(draft)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  lesson    Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  questions Question[]
+
+  @@unique([lessonId, kind])
+  @@index([lessonId])
+}
+
+model Question {
+  id           String @id @default(cuid())
+  assessmentId String
+  conceptId    String
+  prompt       String
+  /// Array of { text, misconception, explanation }. Correct option has null misconception/explanation.
+  options      Json
+  correctIndex Int
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  concept    Concept    @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  responses  Response[]
+
+  @@index([assessmentId])
+  @@index([conceptId])
+}
+
+model Response {
+  id            String   @id @default(cuid())
+  studentId     String
+  questionId    String
+  /// null means "I don't know".
+  selectedIndex Int?
+  correct       Boolean
+  createdAt     DateTime @default(now())
+
+  student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, questionId])
+  @@index([questionId])
+}
+
+model Insight {
+  id            String       @id @default(cuid())
+  lessonId      String
+  phase         InsightPhase
+  /// Cached LLM output for this phase.
+  payload       Json
+  responseCount Int
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, phase])
+  @@index([lessonId])
+}
