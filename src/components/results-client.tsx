@@ -23,10 +23,14 @@ import {
 } from "@/components/insights-charts";
 import { MetricCard } from "@/components/metric-card";
 import { MisconceptionList } from "@/components/misconception-list";
+import { NoteCarousel, type NoteCard } from "@/components/note-carousel";
 import { SectionHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import type { ResultsView } from "@/lib/schemas";
+
+/** How many next-lesson notes show, so the teacher can focus on the key ones. */
+const TOP_NOTES = 5;
 
 export function ResultsClient({ view }: { view: ResultsView }) {
   const router = useRouter();
@@ -60,6 +64,33 @@ export function ResultsClient({ view }: { view: ResultsView }) {
   const overestimated = view.comparisons.filter(
     (c) => c.verdict === "overestimated",
   ).length;
+
+  // The notes to show: objectives with the highest share of wrong answers
+  // first. Notes that match no objective come after, in their given order.
+  const topNotes = useMemo<NoteCard[]>(() => {
+    if (!view.notes) return [];
+    const actualByConcept = new Map(
+      view.comparisons.map((c) => [c.actual.conceptName, c.actual]),
+    );
+    return view.notes.items
+      .map((note, order) => ({
+        note,
+        order,
+        actual: actualByConcept.get(note.conceptName),
+      }))
+      .sort(
+        (a, b) =>
+          (b.actual?.wrongRate ?? -1) - (a.actual?.wrongRate ?? -1) ||
+          a.order - b.order,
+      )
+      .slice(0, TOP_NOTES)
+      .map(({ note, actual }) => ({
+        ...note,
+        evidence: actual
+          ? `${actual.wrong} of ${actual.total} answers wrong`
+          : null,
+      }));
+  }, [view.comparisons, view.notes]);
 
   const carryOverHref = useMemo(() => {
     if (!view.notes || view.notes.items.length === 0) return null;
@@ -247,22 +278,7 @@ export function ResultsClient({ view }: { view: ResultsView }) {
         }
       >
         {view.notes ? (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {view.notes.items.map((note) => (
-              <li
-                key={note.conceptName}
-                className="border-border rounded-lg border p-4"
-              >
-                <p className="text-foreground font-medium">
-                  {note.conceptName}
-                </p>
-                <p className="eyebrow mt-3">Likely cause</p>
-                <p className="text-foreground mt-1">{note.likelyCause}</p>
-                <p className="eyebrow mt-3">Change for next time</p>
-                <p className="text-muted-foreground mt-1">{note.change}</p>
-              </li>
-            ))}
-          </ul>
+          <NoteCarousel cards={topNotes} totalCount={view.notes.items.length} />
         ) : (
           <EmptyState
             icon={<NotebookPenIcon />}
