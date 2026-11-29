@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowLeftIcon } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { EditDialog } from "@/components/edit-dialog";
 import { PageFallback } from "@/components/page-fallback";
 import { PageHeader } from "@/components/page-header";
 import { PrintButton } from "@/components/print-button";
@@ -46,6 +47,21 @@ async function LessonBriefBody({
             { label: "Brief" },
           ]}
           title={brief.lesson.title}
+          meta={
+            <EditDialog
+              endpoint={`/api/lessons/${brief.lesson.id}`}
+              title="Edit lesson title"
+              buttonLabel="Edit lesson title"
+              fields={[
+                {
+                  name: "title",
+                  label: "Lesson title",
+                  value: brief.lesson.title,
+                  maxLength: 160,
+                },
+              ]}
+            />
+          }
           description="One-page printable lesson brief"
           actions={
             <>

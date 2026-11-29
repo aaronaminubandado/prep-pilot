@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { SearchIcon, UsersIcon } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { EditDialog } from "@/components/edit-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { Panel } from "@/components/panel";
 import { RosterImport } from "@/components/roster-import";
@@ -91,6 +92,27 @@ export function RosterPanel({
                   <span className="text-muted-foreground shrink-0 font-mono text-xs">
                     {student.studentCode}
                   </span>
+                  <EditDialog
+                    endpoint={`/api/students/${student.id}`}
+                    title="Edit student"
+                    description={`ID ${student.studentCode} stays the same, so the student's quiz link keeps working.`}
+                    buttonLabel={`Edit ${student.name}`}
+                    fields={[
+                      {
+                        name: "name",
+                        label: "Name",
+                        value: student.name,
+                        maxLength: 120,
+                      },
+                      {
+                        name: "email",
+                        label: "Email",
+                        value: student.email,
+                        email: true,
+                        maxLength: 254,
+                      },
+                    ]}
+                  />
                 </li>
               ))}
             </ul>

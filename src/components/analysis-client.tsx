@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { BusyLabel } from "@/components/busy-label";
+import { EditDialog } from "@/components/edit-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { SectionHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
@@ -110,6 +111,52 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
           findings: nextFindings,
         };
       }),
+    );
+  }
+
+  // Edits return a saved snapshot. Local state holds sections, so apply the
+  // text here as well as refreshing. Concept and objective edits reach this
+  // screen through `view` on refresh.
+  function applySectionEdit(
+    sectionId: string,
+    saved: Record<string, string | string[]>,
+  ) {
+    setSections((prev) =>
+      prev.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              ...(typeof saved.title === "string"
+                ? { title: saved.title }
+                : {}),
+              ...(typeof saved.text === "string" ? { text: saved.text } : {}),
+            }
+          : section,
+      ),
+    );
+  }
+
+  function applyFindingEdit(
+    findingId: string,
+    saved: Record<string, string | string[]>,
+  ) {
+    setSections((prev) =>
+      prev.map((section) => ({
+        ...section,
+        findings: section.findings.map((f) =>
+          f.id === findingId
+            ? {
+                ...f,
+                ...(typeof saved.explanation === "string"
+                  ? { explanation: saved.explanation }
+                  : {}),
+                ...(typeof saved.suggestion === "string"
+                  ? { suggestion: saved.suggestion }
+                  : {}),
+              }
+            : f,
+        ),
+      })),
     );
   }
 
@@ -284,6 +331,32 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
 
           <Panel
             title={selected?.title ?? "Findings"}
+            action={
+              selected ? (
+                <EditDialog
+                  endpoint={`/api/sections/${selected.id}`}
+                  title="Edit section"
+                  description="Edit the wording only. Findings stay as they are until you change them."
+                  buttonLabel="Edit section title and text"
+                  size="lg"
+                  onSaved={(saved) => applySectionEdit(selected.id, saved)}
+                  fields={[
+                    {
+                      name: "title",
+                      label: "Section title",
+                      value: selected.title,
+                      maxLength: 160,
+                    },
+                    {
+                      name: "text",
+                      label: "Section text",
+                      value: selected.text ?? "",
+                      multiline: true,
+                    },
+                  ]}
+                />
+              ) : undefined
+            }
             description={
               selected
                 ? `${openFindings.length} of ${selected.findings.length} finding${
@@ -303,9 +376,24 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
                     {taughtConcepts.map((c) => (
                       <span
                         key={c.id}
-                        className="bg-brand-soft text-brand-press rounded-md px-2 py-0.5 font-medium"
+                        className="bg-brand-soft text-brand-press inline-flex items-center gap-1 rounded-md py-0.5 pr-0.5 pl-2 font-medium"
                       >
                         {c.name}
+                        <EditDialog
+                          compact
+                          endpoint={`/api/concepts/${c.id}`}
+                          title="Edit concept name"
+                          description="The new name appears wherever this concept is shown."
+                          buttonLabel={`Edit concept ${c.name}`}
+                          fields={[
+                            {
+                              name: "name",
+                              label: "Concept name",
+                              value: c.name,
+                              maxLength: 120,
+                            },
+                          ]}
+                        />
                       </span>
                     ))}
                   </div>
@@ -318,9 +406,24 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
                     {reliedConcepts.map((c) => (
                       <span
                         key={c.id}
-                        className="bg-card border-border text-foreground rounded-md border px-2 py-0.5 font-medium"
+                        className="bg-card border-border text-foreground inline-flex items-center gap-1 rounded-md border py-0.5 pr-0.5 pl-2 font-medium"
                       >
                         {c.name}
+                        <EditDialog
+                          compact
+                          endpoint={`/api/concepts/${c.id}`}
+                          title="Edit concept name"
+                          description="The new name appears wherever this concept is shown."
+                          buttonLabel={`Edit concept ${c.name}`}
+                          fields={[
+                            {
+                              name: "name",
+                              label: "Concept name",
+                              value: c.name,
+                              maxLength: 120,
+                            },
+                          ]}
+                        />
                       </span>
                     ))}
                   </div>
@@ -355,14 +458,43 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
                             count={`severity ${finding.severity} of 3`}
                             tone={severityTone(finding.severity as 1 | 2 | 3)}
                           />
-                          <span
-                            className={cn(
-                              "text-xs font-medium",
-                              toneText[status.tone],
-                            )}
-                          >
-                            {status.label}
-                          </span>
+                          <div className="flex items-center gap-1">
+                            <span
+                              className={cn(
+                                "text-xs font-medium",
+                                toneText[status.tone],
+                              )}
+                            >
+                              {status.label}
+                            </span>
+                            <EditDialog
+                              compact
+                              size="lg"
+                              endpoint={`/api/findings/${finding.id}`}
+                              title="Edit finding"
+                              description="Reword why this section is hard and what to change. Accept or dismiss stays separate."
+                              buttonLabel="Edit explanation and suggested fix"
+                              onSaved={(saved) =>
+                                applyFindingEdit(finding.id, saved)
+                              }
+                              fields={[
+                                {
+                                  name: "explanation",
+                                  label: "Why it is hard",
+                                  value: finding.explanation,
+                                  multiline: true,
+                                  maxLength: 1000,
+                                },
+                                {
+                                  name: "suggestion",
+                                  label: "Suggested fix",
+                                  value: finding.suggestion,
+                                  multiline: true,
+                                  maxLength: 1000,
+                                },
+                              ]}
+                            />
+                          </div>
                         </div>
                         <p
                           className={cn(
@@ -481,8 +613,11 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
             ) : (
               <ul className="-mx-2 mb-4">
                 {prerequisites.map((concept) => (
-                  <li key={concept.id}>
-                    <label className="hover:bg-sunken flex cursor-pointer items-start gap-2.5 rounded-md px-2 py-2">
+                  <li
+                    key={concept.id}
+                    className="hover:bg-sunken flex items-start gap-1 rounded-md px-2 py-1"
+                  >
+                    <label className="flex flex-1 cursor-pointer items-start gap-2.5 py-1">
                       <input
                         type="checkbox"
                         className="accent-primary mt-0.5 size-4 shrink-0"
@@ -498,6 +633,21 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
                       />
                       <span className="text-foreground">{concept.name}</span>
                     </label>
+                    <EditDialog
+                      compact
+                      endpoint={`/api/concepts/${concept.id}`}
+                      title="Edit concept name"
+                      description="The new name appears wherever this concept is shown."
+                      buttonLabel={`Edit concept ${concept.name}`}
+                      fields={[
+                        {
+                          name: "name",
+                          label: "Concept name",
+                          value: concept.name,
+                          maxLength: 120,
+                        },
+                      ]}
+                    />
                   </li>
                 ))}
               </ul>
@@ -551,15 +701,38 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
             )}
           </Panel>
 
-          {view.objectives.length > 0 ? (
-            <Panel title="Learning objectives">
+          <Panel
+            title="Learning objectives"
+            action={
+              <EditDialog
+                endpoint={`/api/lessons/${view.lesson.id}`}
+                title="Edit learning objectives"
+                description="One objective per line. Concepts are not regenerated, so you may need to rerun analysis after a big change."
+                buttonLabel="Edit learning objectives"
+                size="lg"
+                fields={[
+                  {
+                    name: "objectives",
+                    label: "Learning objectives",
+                    value: view.objectives.join("\n"),
+                    asList: true,
+                  },
+                ]}
+              />
+            }
+          >
+            {view.objectives.length > 0 ? (
               <ul className="text-muted-foreground list-disc space-y-1.5 pl-4 text-[13px]">
                 {view.objectives.map((objective) => (
                   <li key={objective}>{objective}</li>
                 ))}
               </ul>
-            </Panel>
-          ) : null}
+            ) : (
+              <p className="text-muted-foreground text-[13px]">
+                No learning objectives yet.
+              </p>
+            )}
+          </Panel>
 
           {view.reviewGuide ? (
             <Panel

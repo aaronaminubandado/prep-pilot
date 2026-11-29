@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/app-shell";
+import { EditDialog } from "@/components/edit-dialog";
 import { LessonStepper, type LessonStep } from "@/components/lesson-stepper";
 import { PageHeader } from "@/components/page-header";
 import {
@@ -30,11 +31,26 @@ export function LessonWorkspace({
           ]}
           title={lesson.title}
           meta={
-            <StatusChip
-              label={formatLessonStatus(lesson.status)}
-              count={lessonStatusStage(lesson.status)}
-              tone={lessonStatusTone(lesson.status)}
-            />
+            <>
+              <EditDialog
+                endpoint={`/api/lessons/${lesson.id}`}
+                title="Edit lesson title"
+                buttonLabel="Edit lesson title"
+                fields={[
+                  {
+                    name: "title",
+                    label: "Lesson title",
+                    value: lesson.title,
+                    maxLength: 160,
+                  },
+                ]}
+              />
+              <StatusChip
+                label={formatLessonStatus(lesson.status)}
+                count={lessonStatusStage(lesson.status)}
+                tone={lessonStatusTone(lesson.status)}
+              />
+            </>
           }
           tabs={<LessonStepper lessonId={lesson.id} current={step} />}
         />

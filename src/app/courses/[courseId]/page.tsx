@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { BookOpenIcon, PlusIcon } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { EditDialog } from "@/components/edit-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { lessonEntryHref } from "@/components/lesson-stepper";
 import { ListRow } from "@/components/list-row";
@@ -49,6 +50,22 @@ async function CourseBody({
             { label: course.name },
           ]}
           title={course.name}
+          meta={
+            <EditDialog
+              endpoint={`/api/courses/${course.id}`}
+              title="Edit course name"
+              description="Students and lessons keep their links."
+              buttonLabel="Edit course name"
+              fields={[
+                {
+                  name: "name",
+                  label: "Course name",
+                  value: course.name,
+                  maxLength: 120,
+                },
+              ]}
+            />
+          }
           description={`${course.lessons.length} lesson${
             course.lessons.length === 1 ? "" : "s"
           } · ${course.roster.length} student${

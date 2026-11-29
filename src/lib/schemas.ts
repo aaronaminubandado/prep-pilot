@@ -750,9 +750,21 @@ export const CreateLessonResponse = z.object({
 export type CreateLessonResponse = z.infer<typeof CreateLessonResponse>;
 
 /** PATCH /api/findings/[id] */
-export const UpdateFindingRequest = z.object({
-  teacherStatus: z.enum(["accepted", "dismissed"]),
-});
+export const UpdateFindingRequest = z
+  .object({
+    teacherStatus: z.enum(["accepted", "dismissed"]).optional(),
+    /** The teacher's wording of why the section is hard. */
+    explanation: z.string().trim().min(1).max(1000).optional(),
+    /** The teacher's wording of the suggested change. */
+    suggestion: z.string().trim().min(1).max(1000).optional(),
+  })
+  .refine(
+    (v) =>
+      v.teacherStatus !== undefined ||
+      v.explanation !== undefined ||
+      v.suggestion !== undefined,
+    { message: "Provide teacherStatus, explanation or suggestion" },
+  );
 export type UpdateFindingRequest = z.infer<typeof UpdateFindingRequest>;
 
 export const UpdateFindingResponse = z.object({
@@ -818,6 +830,58 @@ export const UpdateAssessmentResponse = z.object({
   status: AssessmentStatus,
 });
 export type UpdateAssessmentResponse = z.infer<typeof UpdateAssessmentResponse>;
+
+// ---------------------------------------------------------------------------
+// Teacher edits to names and text. Each PATCH sends only the fields that
+// changed and returns the id. Student IDs (studentCode) are not editable, so
+// quiz links and existing responses keep working.
+// ---------------------------------------------------------------------------
+
+const EditText = (max: number) => z.string().trim().min(1).max(max);
+
+export const UpdateCourseRequest = z.object({
+  name: EditText(120),
+});
+export type UpdateCourseRequest = z.infer<typeof UpdateCourseRequest>;
+
+export const UpdateLessonRequest = z
+  .object({
+    title: EditText(160).optional(),
+    objectives: z.array(EditText(300)).min(1).max(20).optional(),
+  })
+  .refine((v) => v.title !== undefined || v.objectives !== undefined, {
+    message: "Provide title and/or objectives",
+  });
+export type UpdateLessonRequest = z.infer<typeof UpdateLessonRequest>;
+
+export const UpdateStudentRequest = z
+  .object({
+    name: EditText(120).optional(),
+    email: z.email().optional(),
+  })
+  .refine((v) => v.name !== undefined || v.email !== undefined, {
+    message: "Provide name and/or email",
+  });
+export type UpdateStudentRequest = z.infer<typeof UpdateStudentRequest>;
+
+export const UpdateSectionRequest = z
+  .object({
+    title: EditText(160).optional(),
+    text: EditText(50000).optional(),
+  })
+  .refine((v) => v.title !== undefined || v.text !== undefined, {
+    message: "Provide title and/or text",
+  });
+export type UpdateSectionRequest = z.infer<typeof UpdateSectionRequest>;
+
+export const UpdateConceptRequest = z.object({
+  name: EditText(120),
+});
+export type UpdateConceptRequest = z.infer<typeof UpdateConceptRequest>;
+
+/** Every edit route answers with the id of the row it changed. */
+export const UpdatedIdResponse = z.object({ id: Id });
+export type UpdatedIdResponse = z.infer<typeof UpdatedIdResponse>;
 
 /** POST /api/assessments/[id]/send has no request body. */
 export const SendAssessmentResponse = z.object({

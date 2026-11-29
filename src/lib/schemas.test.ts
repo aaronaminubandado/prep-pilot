@@ -102,6 +102,44 @@ describe("contract rules", () => {
     ).toBe(false);
   });
 
+  it("accepts a finding edit that changes only the wording", () => {
+    expect(
+      s.UpdateFindingRequest.safeParse({
+        explanation: "Students mix up indexes.",
+      }).success,
+    ).toBe(true);
+    expect(
+      s.UpdateFindingRequest.safeParse({ suggestion: "Show an example." })
+        .success,
+    ).toBe(true);
+    expect(s.UpdateFindingRequest.safeParse({}).success).toBe(false);
+    expect(
+      s.UpdateFindingRequest.safeParse({ explanation: "   " }).success,
+    ).toBe(false);
+  });
+
+  it("rejects empty or unchanged-but-blank edits to names and text", () => {
+    expect(s.UpdateCourseRequest.safeParse({ name: "  " }).success).toBe(false);
+    expect(s.UpdateCourseRequest.safeParse({ name: " CNG 311 " }).success).toBe(
+      true,
+    );
+    expect(s.UpdateLessonRequest.safeParse({}).success).toBe(false);
+    expect(s.UpdateLessonRequest.safeParse({ objectives: [] }).success).toBe(
+      false,
+    );
+    expect(
+      s.UpdateStudentRequest.safeParse({ email: "not-an-email" }).success,
+    ).toBe(false);
+    expect(
+      s.UpdateStudentRequest.safeParse({ name: "Ada Lovelace" }).success,
+    ).toBe(true);
+    expect(s.UpdateSectionRequest.safeParse({ text: "" }).success).toBe(false);
+    expect(s.UpdateSectionRequest.safeParse({ title: "Heaps" }).success).toBe(
+      true,
+    );
+    expect(s.UpdateConceptRequest.safeParse({ name: "" }).success).toBe(false);
+  });
+
   it("tells the two insight responses apart by phase", () => {
     const pre = {
       phase: "pre",
