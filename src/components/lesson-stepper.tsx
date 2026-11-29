@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 
 const STEPS = [
   {
@@ -26,6 +25,7 @@ const STEPS = [
 
 export type LessonStep = (typeof STEPS)[number]["key"];
 
+/** The four lesson steps as numbered tabs on the header band's bottom edge. */
 export function LessonStepper({
   lessonId,
   current,
@@ -36,30 +36,35 @@ export function LessonStepper({
   const currentIndex = STEPS.findIndex((s) => s.key === current);
 
   return (
-    <nav className="mb-5 flex flex-wrap gap-2" aria-label="Lesson steps">
-      {STEPS.map((step, index) => {
-        const state =
-          index < currentIndex
-            ? "done"
-            : index === currentIndex
-              ? "current"
-              : "upcoming";
-        return (
-          <Link
-            key={step.key}
-            href={step.href(lessonId)}
-            className={cn(
-              "rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-150",
-              state === "current" && "bg-brand-soft text-brand-press",
-              state === "done" &&
-                "border-border bg-card text-foreground border",
-              state === "upcoming" && "bg-sunken text-muted-foreground",
-            )}
-          >
-            {step.label}
-          </Link>
-        );
-      })}
+    <nav
+      aria-label="Lesson steps"
+      className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+    >
+      <ol className="flex min-w-max gap-5 sm:gap-7">
+        {STEPS.map((step, index) => {
+          const state =
+            index < currentIndex
+              ? "done"
+              : index === currentIndex
+                ? "current"
+                : "upcoming";
+          return (
+            <li key={step.key}>
+              <Link
+                href={step.href(lessonId)}
+                aria-current={state === "current" ? "step" : undefined}
+                data-state={state}
+                className="step-tab"
+              >
+                <span className="step-tab-index" aria-hidden>
+                  {index + 1}
+                </span>
+                {step.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }

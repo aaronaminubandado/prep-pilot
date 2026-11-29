@@ -2,11 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PlusIcon } from "lucide-react";
 import { toast } from "sonner";
+import { BusyLabel } from "@/components/busy-label";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -46,25 +51,40 @@ export function AddCourseDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="btn-primary">+ Add course</DialogTrigger>
-      <DialogContent className="border-border rounded-[20px] sm:max-w-md">
+      <DialogTrigger className="btn-primary">
+        <PlusIcon className="size-4" aria-hidden />
+        Add course
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add a course</DialogTitle>
+          <DialogDescription>
+            You can add lessons and a roster once the course exists.
+          </DialogDescription>
         </DialogHeader>
-        <form className="space-y-4" onSubmit={onSubmit}>
+        <form className="space-y-5" onSubmit={onSubmit}>
           <div className="space-y-1.5">
-            <Label htmlFor="course-name">Name</Label>
+            <Label htmlFor="course-name">Course name</Label>
             <Input
               id="course-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Introduction to Programming"
               required
-              className="bg-sunken rounded-xl"
             />
           </div>
-          <Button type="submit" disabled={busy} className="btn-primary w-full">
-            {busy ? "Creating…" : "Create course"}
-          </Button>
+          <DialogFooter>
+            <DialogClose render={<Button type="button" variant="outline" />}>
+              Cancel
+            </DialogClose>
+            <Button type="submit" disabled={busy}>
+              <BusyLabel
+                busy={busy}
+                idle="Create course"
+                busyText="Creating…"
+              />
+            </Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -4,13 +4,13 @@ This is the sequential build plan used for Prep Pilot (Phases A–D). Task ticks
 
 ## Phase status
 
-| Phase | Verdict |
-|-------|---------|
-| Merge Prisma | Done |
-| **A** — foundation | Done |
-| **B** — screens 1–5; real APIs; analytics | Done |
-| **C** — students/insights/results/seed; screens 8–9–6–7 | Done |
-| **D** — demo + stretch + freeze | Done |
+| Phase                                                   | Verdict |
+| ------------------------------------------------------- | ------- |
+| Merge Prisma                                            | Done    |
+| **A** — foundation                                      | Done    |
+| **B** — screens 1–5; real APIs; analytics               | Done    |
+| **C** — students/insights/results/seed; screens 8–9–6–7 | Done    |
+| **D** — demo + stretch + freeze                         | Done    |
 
 ## Models (locked)
 

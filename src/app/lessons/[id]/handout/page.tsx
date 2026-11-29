@@ -27,21 +27,18 @@ async function StudentHandoutBody({
   const handout = await getStudentHandout(id);
 
   return (
-    <main className="mx-auto max-w-3xl flex-1 p-8 print:max-w-none print:p-0">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link
-          href={`/lessons/${id}/brief`}
-          className="text-muted-foreground text-sm underline"
-        >
+        <Link href={`/lessons/${id}/brief`} className="btn-secondary">
           Back to lesson brief
         </Link>
         <PrintButton label="Print handout" />
       </div>
 
-      <article className="border-border bg-card space-y-6 rounded-[20px] border p-6 print:border-0 print:p-0">
+      <article className="panel space-y-6 p-5 sm:p-8 print:border-0 print:p-0 print:shadow-none">
         <header>
           <p className="text-muted-foreground text-[13px]">Student handout</p>
-          <h1 className="text-[28px] font-semibold">
+          <h1 className="page-title mt-1">
             Getting ready for {handout.newLessonTitle}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -53,9 +50,9 @@ async function StudentHandoutBody({
           {handout.items.map((item) => (
             <li
               key={item.conceptName}
-              className="border-border rounded-xl border p-4"
+              className="border-border rounded-lg border p-4"
             >
-              <h2 className="text-base font-semibold">{item.conceptName}</h2>
+              <h2 className="panel-title">{item.conceptName}</h2>
               <p className="mt-2 text-sm">{item.remember}</p>
               <p className="text-muted-foreground mt-2 text-sm">
                 Try this: {item.tryThis}

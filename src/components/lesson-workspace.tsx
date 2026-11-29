@@ -1,7 +1,15 @@
 import { AppShell } from "@/components/app-shell";
 import { LessonStepper, type LessonStep } from "@/components/lesson-stepper";
+import { PageHeader } from "@/components/page-header";
+import {
+  StatusChip,
+  humanize,
+  lessonStatusStage,
+  lessonStatusTone,
+} from "@/components/status-chip";
 import type { LessonHeader } from "@/lib/schemas";
 
+/** Shared frame for the four lesson steps (screens 4 to 7). */
 export function LessonWorkspace({
   lesson,
   step,
@@ -12,17 +20,27 @@ export function LessonWorkspace({
   children: React.ReactNode;
 }) {
   return (
-    <AppShell section={lesson.courseName}>
-      <div className="mb-4">
-        <p className="text-muted-foreground text-[13px]">
-          Lesson {lesson.order}
-        </p>
-        <h1 className="text-foreground text-[28px] font-semibold">
-          {lesson.title}
-        </h1>
-      </div>
-      <LessonStepper lessonId={lesson.id} current={step} />
-      {children}
+    <AppShell
+      header={
+        <PageHeader
+          breadcrumbs={[
+            { label: "Courses", href: "/" },
+            { label: lesson.courseName, href: `/courses/${lesson.courseId}` },
+            { label: `Lesson ${lesson.order}` },
+          ]}
+          title={lesson.title}
+          meta={
+            <StatusChip
+              label={humanize(lesson.status)}
+              count={lessonStatusStage(lesson.status)}
+              tone={lessonStatusTone(lesson.status)}
+            />
+          }
+          tabs={<LessonStepper lessonId={lesson.id} current={step} />}
+        />
+      }
+    >
+      <div className="page-section">{children}</div>
     </AppShell>
   );
 }

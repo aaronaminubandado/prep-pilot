@@ -1,3 +1,4 @@
+/** A label, not a menu: the app has one teacher and no login. */
 export function AccountChip({
   name = "Teacher",
   initials = "T",
@@ -7,10 +8,16 @@ export function AccountChip({
 }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="bg-brand-soft text-brand-press inline-flex size-7 items-center justify-center rounded-full text-xs font-medium">
+      <span className="text-navy-muted hidden text-[13px] sm:inline">
+        {name}
+      </span>
+      <span
+        className="bg-navy-soft inline-flex size-8 items-center justify-center rounded-full text-xs font-semibold text-white"
+        aria-hidden
+      >
         {initials}
       </span>
-      <span className="text-foreground text-sm">{name}</span>
+      <span className="sr-only sm:hidden">{name}</span>
     </span>
   );
 }

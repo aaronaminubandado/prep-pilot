@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
+import { BusyLabel } from "@/components/busy-label";
+import { Meter } from "@/components/meter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +15,8 @@ import type {
   StudentQuizView,
   SubmitResponsesResponse,
 } from "@/lib/schemas";
+
+const OPTION_KEYS = "ABCDEFGH";
 
 export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
   const [identity, setIdentity] = useState<IdentifyStudentResponse | null>(
@@ -97,31 +102,37 @@ export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
     }
   }
 
+  const context = (
+    <p className="text-muted-foreground text-[13px]">
+      {view.courseName} · {view.lessonTitle}
+    </p>
+  );
+
   if (!identity) {
     return (
       <AppShell student>
-        <div className="mx-auto max-w-md space-y-4">
-          <h1 className="text-[28px] font-semibold">Enter your student ID</h1>
-          <p className="text-muted-foreground text-sm">
-            {view.courseName} · {view.lessonTitle}
+        <div className="panel mx-auto max-w-md p-5 sm:p-8">
+          {context}
+          <h1 className="page-title mt-1">Enter your student ID</h1>
+          <p className="text-muted-foreground mt-1">
+            Use the ID your teacher has on the class list.
           </p>
-          <form className="space-y-3" onSubmit={identify}>
+          <form className="mt-6 space-y-5" onSubmit={identify}>
             <div className="space-y-1.5">
               <Label htmlFor="student-code">Student ID</Label>
               <Input
                 id="student-code"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="bg-sunken rounded-xl font-mono"
+                className="h-11 font-mono"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
                 required
               />
             </div>
-            <Button
-              type="submit"
-              disabled={busy}
-              className="bg-primary text-primary-foreground hover:bg-brand-hover w-full rounded-full"
-            >
-              Continue
+            <Button type="submit" size="lg" disabled={busy} className="w-full">
+              <BusyLabel busy={busy} idle="Continue" busyText="Checking…" />
             </Button>
           </form>
         </div>
@@ -132,25 +143,61 @@ export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
   if (identity.alreadySubmitted || feedback) {
     return (
       <AppShell student>
-        <div className="mx-auto max-w-xl space-y-4">
-          <h1 className="text-[28px] font-semibold">Thanks, {identity.name}</h1>
+        <div className="space-y-6">
+          <div className="panel p-5 sm:p-8">
+            <span
+              className="bg-status-secure text-status-secure-foreground inline-flex size-10 items-center justify-center rounded-lg"
+              aria-hidden
+            >
+              <CircleCheckIcon className="size-5" />
+            </span>
+            <h1 className="page-title mt-3">Thanks, {identity.name}</h1>
+            <p className="text-muted-foreground mt-1">
+              {feedback
+                ? "Your answers are in. Here is how you did on each concept."
+                : "You already submitted this quiz."}
+            </p>
+            <div className="mt-2">{context}</div>
+          </div>
+
           {feedback ? (
             <>
-              <ul className="space-y-2">
-                {feedback.concepts.map((c) => (
-                  <li key={c.conceptName} className="text-sm">
-                    {c.conceptName}: {c.correct} of {c.total} correct
-                  </li>
-                ))}
-              </ul>
+              <section className="panel">
+                <h2 className="panel-title border-border border-b px-4 py-3.5 sm:px-5">
+                  Your scores
+                </h2>
+                <ul className="space-y-5 p-4 sm:p-5">
+                  {feedback.concepts.map((c) => (
+                    <li key={c.conceptName}>
+                      <Meter
+                        label={c.conceptName}
+                        value={c.correct}
+                        total={c.total}
+                        unit="correct"
+                        tone="info"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
               {feedback.wrongAnswers.length > 0 ? (
-                <section className="border-border rounded-[20px] border p-5">
-                  <h2 className="mb-2 font-semibold">Why those were wrong</h2>
-                  <ul className="space-y-3 text-sm">
+                <section className="panel">
+                  <h2 className="panel-title border-border border-b px-4 py-3.5 sm:px-5">
+                    Why those were wrong
+                  </h2>
+                  <ul className="divide-border divide-y">
                     {feedback.wrongAnswers.map((item) => (
-                      <li key={item.questionId}>
-                        <p className="font-medium">{item.prompt}</p>
-                        <p className="text-muted-foreground">
+                      <li key={item.questionId} className="px-4 py-4 sm:px-5">
+                        <p className="text-foreground font-medium">
+                          {item.prompt}
+                        </p>
+                        {item.selected !== null ? (
+                          <p className="text-muted-foreground mt-1.5 text-[13px]">
+                            You chose: {item.selected}
+                          </p>
+                        ) : null}
+                        <p className="text-foreground mt-1.5">
                           {item.selected === null
                             ? "You chose I don't know."
                             : item.explanation}
@@ -161,82 +208,110 @@ export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
                 </section>
               ) : null}
             </>
-          ) : (
-            <p className="text-muted-foreground text-sm">
-              You already submitted this quiz.
-            </p>
-          )}
+          ) : null}
         </div>
       </AppShell>
     );
   }
 
   const options = [...(question?.options ?? []), "I don't know"];
+  const isLast = index >= view.questions.length - 1;
+  const unanswered = answers[question.id] === undefined;
 
   return (
     <AppShell student>
-      <div className="mx-auto max-w-xl space-y-4">
-        <div>
-          <p className="text-muted-foreground text-[13px]">{identity.name}</p>
-          <h1 className="text-foreground text-lg font-semibold">
-            Question {index + 1} of {view.questions.length}
-          </h1>
-          <Progress value={progress} className="bg-sunken mt-3 h-2" />
+      <div className="panel">
+        <div className="border-border border-b p-5 sm:px-8">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-foreground text-sm font-semibold">
+              Question {index + 1} of {view.questions.length}
+            </p>
+            <p className="text-muted-foreground truncate text-[13px]">
+              {identity.name}
+            </p>
+          </div>
+          <Progress
+            value={progress}
+            className="mt-3"
+            aria-label={`Question ${index + 1} of ${view.questions.length}`}
+          />
         </div>
-        <p className="text-foreground text-[18px]">{question?.prompt}</p>
-        <ul className="space-y-2">
-          {options.map((option, optionIndex) => {
-            const value =
-              optionIndex === options.length - 1 ? null : optionIndex;
-            const selected = answers[question.id] === value;
-            return (
-              <li key={`${question.id}-${option}`}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAnswers((prev) => ({
-                      ...prev,
-                      [question.id]: value,
-                    }))
-                  }
-                  className={`w-full rounded-xl border px-3.5 py-3 text-left text-sm ${
-                    selected
-                      ? "border-primary bg-brand-wash"
-                      : "border-border hover:bg-sunken"
-                  }`}
-                >
-                  {option}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="flex justify-between gap-2">
+
+        <div className="p-5 sm:p-8">
+          <h1
+            id="question-prompt"
+            className="text-foreground text-lg leading-snug font-semibold sm:text-xl"
+          >
+            {question?.prompt}
+          </h1>
+          <ul
+            className="mt-5 space-y-2.5"
+            role="group"
+            aria-labelledby="question-prompt"
+          >
+            {options.map((option, optionIndex) => {
+              const dontKnow = optionIndex === options.length - 1;
+              const value = dontKnow ? null : optionIndex;
+              const selected = answers[question.id] === value;
+              return (
+                <li key={`${question.id}-${option}`}>
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() =>
+                      setAnswers((prev) => ({
+                        ...prev,
+                        [question.id]: value,
+                      }))
+                    }
+                    className="choice min-h-12"
+                  >
+                    <span className="choice-key" aria-hidden>
+                      {dontKnow ? "?" : (OPTION_KEYS[optionIndex] ?? "")}
+                    </span>
+                    <span
+                      className={
+                        dontKnow ? "text-muted-foreground" : "text-foreground"
+                      }
+                    >
+                      {option}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="border-border bg-sunken flex items-center justify-between gap-3 rounded-b-xl border-t px-5 py-4 sm:px-8">
           <Button
             type="button"
             variant="outline"
+            size="lg"
             disabled={index === 0}
             onClick={() => setIndex((i) => Math.max(0, i - 1))}
           >
+            <ArrowLeftIcon aria-hidden />
             Back
           </Button>
-          {index < view.questions.length - 1 ? (
+          {isLast ? (
             <Button
               type="button"
-              className="bg-primary text-primary-foreground rounded-full"
-              disabled={answers[question.id] === undefined}
-              onClick={() => setIndex((i) => i + 1)}
+              size="lg"
+              disabled={busy || unanswered}
+              onClick={submit}
             >
-              Next
+              <BusyLabel busy={busy} idle="Submit" busyText="Submitting…" />
             </Button>
           ) : (
             <Button
               type="button"
-              className="bg-primary text-primary-foreground rounded-full"
-              disabled={busy || answers[question.id] === undefined}
-              onClick={submit}
+              size="lg"
+              disabled={unanswered}
+              onClick={() => setIndex((i) => i + 1)}
             >
-              Submit
+              Next
+              <ArrowRightIcon aria-hidden />
             </Button>
           )}
         </div>

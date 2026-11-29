@@ -1,11 +1,43 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import {
+  CheckIcon,
+  FileSearchIcon,
+  FileTextIcon,
+  ListChecksIcon,
+  XIcon,
+} from "lucide-react";
 import { toast } from "sonner";
-import { StatusChip, severityTone } from "@/components/status-chip";
+import { BusyLabel } from "@/components/busy-label";
+import { EmptyState } from "@/components/empty-state";
+import { SectionHeader } from "@/components/page-header";
+import { Panel } from "@/components/panel";
+import {
+  StatusChip,
+  humanize,
+  severityTone,
+  type Tone,
+} from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
-import type { AnalysisView } from "@/lib/schemas";
+import type { AnalysisView, FindingStatus } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
+
+const FINDING_STATUS: Record<FindingStatus, { label: string; tone: Tone }> = {
+  open: { label: "Needs review", tone: "info" },
+  accepted: { label: "Accepted", tone: "secure" },
+  dismissed: { label: "Dismissed", tone: "low" },
+};
+
+const toneText: Record<Tone, string> = {
+  secure: "text-status-secure-foreground",
+  developing: "text-status-developing-foreground",
+  gap: "text-status-gap-foreground",
+  low: "text-muted-foreground",
+  info: "text-status-info-foreground",
+};
 
 export function AnalysisClient({ view }: { view: AnalysisView }) {
   const router = useRouter();
@@ -18,6 +50,7 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
       ),
   );
   const [busy, setBusy] = useState(false);
+  const [draftBusy, setDraftBusy] = useState<string | null>(null);
 
   const selected = useMemo(
     () => sections.find((s) => s.id === selectedId) ?? sections[0],
@@ -49,23 +82,28 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
   }
 
   async function draftFinding(findingId: string) {
-    const res = await fetch(`/api/findings/${findingId}/draft`, {
-      method: "POST",
-    });
-    const json = (await res.json()) as { draft?: string; error?: string };
-    if (!res.ok) {
-      toast.error(json.error ?? "Draft failed");
-      return;
+    setDraftBusy(findingId);
+    try {
+      const res = await fetch(`/api/findings/${findingId}/draft`, {
+        method: "POST",
+      });
+      const json = (await res.json()) as { draft?: string; error?: string };
+      if (!res.ok) {
+        toast.error(json.error ?? "Draft failed");
+        return;
+      }
+      setSections((prev) =>
+        prev.map((section) => ({
+          ...section,
+          findings: section.findings.map((f) =>
+            f.id === findingId ? { ...f, draft: json.draft ?? f.draft } : f,
+          ),
+        })),
+      );
+      toast.success("Draft ready");
+    } finally {
+      setDraftBusy(null);
     }
-    setSections((prev) =>
-      prev.map((section) => ({
-        ...section,
-        findings: section.findings.map((f) =>
-          f.id === findingId ? { ...f, draft: json.draft ?? f.draft } : f,
-        ),
-      })),
-    );
-    toast.success("Draft ready");
   }
 
   async function generatePreQuiz() {
@@ -103,163 +141,303 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
   }
 
   const prerequisites = view.concepts.filter((c) => c.kind === "prerequisite");
+  const openFindings =
+    selected?.findings.filter((f) => f.teacherStatus !== "dismissed") ?? [];
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr_0.8fr]">
-      <section className="border-border bg-card rounded-[20px] border p-5">
-        <h2 className="mb-3 text-base font-semibold">Sections</h2>
-        <ul className="space-y-2">
-          {sections.map((section) => (
-            <li key={section.id}>
-              <button
-                type="button"
-                onClick={() => setSelectedId(section.id)}
-                className={`w-full rounded-xl px-3.5 py-3 text-left transition-colors ${
-                  selected?.id === section.id
-                    ? "bg-brand-wash"
-                    : "hover:bg-sunken"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="font-medium">{section.title}</span>
-                  <StatusChip
-                    label={`Risk ${section.risk}`}
-                    count={`${section.findings.filter((f) => f.teacherStatus !== "dismissed").length} open`}
-                    tone={severityTone(
-                      (section.risk === 0 ? 1 : section.risk) as 1 | 2 | 3,
-                    )}
-                  />
-                </div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="border-border bg-card rounded-[20px] border p-5">
-        <h2 className="mb-1 text-base font-semibold">
-          Instructional risk indicators
-        </h2>
-        <p className="text-muted-foreground mb-3 text-[13px]">
-          {selected?.title}
-        </p>
-        <ul className="space-y-3">
-          {selected?.findings.map((finding) => (
-            <li
-              key={finding.id}
-              className="border-border rounded-xl border p-3"
-            >
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <StatusChip
-                  label={finding.type.replaceAll("_", " ")}
-                  count={`severity ${finding.severity}`}
-                  tone={severityTone(finding.severity as 1 | 2 | 3)}
-                />
-                <span className="text-muted-foreground text-[13px]">
-                  {finding.teacherStatus}
-                </span>
-              </div>
-              <p className="text-sm">{finding.explanation}</p>
-              <p className="text-muted-foreground mt-1 text-[13px]">
-                {finding.suggestion}
-              </p>
-              {finding.draft ? (
-                <pre className="bg-sunken mt-2 rounded-xl p-3 text-sm whitespace-pre-wrap">
-                  {finding.draft}
-                </pre>
-              ) : null}
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => updateFinding(finding.id, "accepted")}
-                >
-                  Accept
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => updateFinding(finding.id, "dismissed")}
-                >
-                  Dismiss
-                </Button>
-                {finding.teacherStatus === "accepted" ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="btn-primary"
-                    onClick={() => draftFinding(finding.id)}
-                  >
-                    Draft this
-                  </Button>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <aside className="space-y-4">
-        <section className="border-border bg-card rounded-[20px] border p-5">
-          <h2 className="mb-2 text-base font-semibold">Prerequisites</h2>
-          <p className="text-muted-foreground mb-3 text-[13px]">
-            Untick any you do not want tested
-          </p>
-          <ul className="space-y-2">
-            {prerequisites.map((concept) => (
-              <li key={concept.id}>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={ticked.has(concept.id)}
-                    onChange={(e) => {
-                      setTicked((prev) => {
-                        const next = new Set(prev);
-                        if (e.target.checked) next.add(concept.id);
-                        else next.delete(concept.id);
-                        return next;
-                      });
-                    }}
-                  />
-                  {concept.name}
-                </label>
-              </li>
-            ))}
-          </ul>
-          <Button
-            type="button"
-            className="btn-primary mt-4 w-full"
-            disabled={busy || ticked.size === 0}
-            onClick={generatePreQuiz}
-          >
-            {busy ? "Generating…" : "Generate pre-quiz"}
-          </Button>
-          <a
+    <>
+      <SectionHeader
+        title="Instructional risk indicators"
+        description="Review each section's findings, then generate a pre-quiz from the prerequisites you want tested."
+        actions={
+          <Link
             href={`/lessons/${view.lesson.id}/brief`}
-            className="text-muted-foreground mt-3 block text-center text-[13px] underline"
+            className="btn-secondary"
           >
-            Printable lesson brief
-          </a>
-        </section>
-        {view.reviewGuide ? (
-          <section className="border-border bg-card rounded-[20px] border p-5">
-            <h2 className="mb-2 text-base font-semibold">Review guide</h2>
-            <p className="text-muted-foreground mb-2 text-[13px]">
-              From {view.reviewGuide.previousLessonTitle}
-            </p>
-            <ul className="space-y-2 text-sm">
-              {view.reviewGuide.items.map((item) => (
-                <li key={item.conceptName}>
-                  <p className="font-medium">{item.conceptName}</p>
-                  <p className="text-muted-foreground">{item.reason}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-      </aside>
-    </div>
+            <FileTextIcon className="size-4" aria-hidden />
+            Lesson brief
+          </Link>
+        }
+      />
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
+          <Panel
+            title="Sections"
+            description="In teaching order"
+            flush={sections.length > 0}
+          >
+            {sections.length === 0 ? (
+              <EmptyState
+                icon={<FileSearchIcon />}
+                title="No sections yet"
+                hint="Upload lesson material to extract sections and findings."
+              />
+            ) : (
+              <ul className="divide-border divide-y">
+                {sections.map((section, index) => {
+                  const open = section.findings.filter(
+                    (f) => f.teacherStatus !== "dismissed",
+                  ).length;
+                  const isSelected = selected?.id === section.id;
+                  return (
+                    <li key={section.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(section.id)}
+                        aria-current={isSelected ? "true" : undefined}
+                        data-selected={isSelected ? "true" : undefined}
+                        className="list-row !items-start sm:!px-4"
+                      >
+                        <span className="text-muted-foreground w-4 shrink-0 pt-0.5 text-xs tabular-nums">
+                          {index + 1}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="text-foreground block font-medium">
+                            {section.title}
+                          </span>
+                          <StatusChip
+                            className="mt-1.5"
+                            label={`Risk ${section.risk} of 3`}
+                            count={`${open} open`}
+                            tone={severityTone(
+                              (section.risk === 0 ? 1 : section.risk) as
+                                1 | 2 | 3,
+                            )}
+                          />
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel
+            title={selected?.title ?? "Findings"}
+            description={
+              selected
+                ? `${openFindings.length} of ${selected.findings.length} finding${
+                    selected.findings.length === 1 ? "" : "s"
+                  } open`
+                : undefined
+            }
+          >
+            {!selected || selected.findings.length === 0 ? (
+              <EmptyState
+                icon={<CheckIcon />}
+                title="No findings in this section"
+                hint="Other sections may still have instructional risk indicators."
+              />
+            ) : (
+              <ul className="space-y-4">
+                {selected.findings.map((finding) => {
+                  const status = FINDING_STATUS[finding.teacherStatus];
+                  const dismissed = finding.teacherStatus === "dismissed";
+                  const accepted = finding.teacherStatus === "accepted";
+                  return (
+                    <li
+                      key={finding.id}
+                      className={cn(
+                        "border-border rounded-lg border",
+                        dismissed && "bg-sunken",
+                      )}
+                    >
+                      <div className="p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <StatusChip
+                            label={humanize(finding.type)}
+                            count={`severity ${finding.severity} of 3`}
+                            tone={severityTone(finding.severity as 1 | 2 | 3)}
+                          />
+                          <span
+                            className={cn(
+                              "text-xs font-medium",
+                              toneText[status.tone],
+                            )}
+                          >
+                            {status.label}
+                          </span>
+                        </div>
+                        <p
+                          className={cn(
+                            "text-foreground mt-3",
+                            dismissed && "text-muted-foreground",
+                          )}
+                        >
+                          {finding.explanation}
+                        </p>
+                        <div className="mt-3">
+                          <p className="eyebrow">Suggested fix</p>
+                          <p className="text-muted-foreground mt-1">
+                            {finding.suggestion}
+                          </p>
+                        </div>
+                        {finding.draft ? (
+                          <div className="mt-3">
+                            <p className="eyebrow">Draft</p>
+                            <pre className="border-border bg-sunken text-foreground mt-1 rounded-lg border p-3 font-sans text-sm whitespace-pre-wrap">
+                              {finding.draft}
+                            </pre>
+                          </div>
+                        ) : null}
+                      </div>
+                      <div className="border-border flex flex-wrap gap-2 border-t px-4 py-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          aria-pressed={accepted}
+                          className={cn(
+                            accepted &&
+                              "bg-status-secure text-status-secure-foreground border-[#b9e0ca]",
+                          )}
+                          onClick={() => updateFinding(finding.id, "accepted")}
+                        >
+                          <CheckIcon aria-hidden />
+                          {accepted ? "Accepted" : "Accept"}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          aria-pressed={dismissed}
+                          className={cn(dismissed && "bg-secondary")}
+                          onClick={() => updateFinding(finding.id, "dismissed")}
+                        >
+                          <XIcon aria-hidden />
+                          {dismissed ? "Dismissed" : "Dismiss"}
+                        </Button>
+                        {accepted ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            className="sm:ml-auto"
+                            disabled={draftBusy === finding.id}
+                            onClick={() => draftFinding(finding.id)}
+                          >
+                            <BusyLabel
+                              busy={draftBusy === finding.id}
+                              idle={finding.draft ? "Redraft" : "Draft this"}
+                              busyText="Drafting…"
+                            />
+                          </Button>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {selected?.text ? (
+              <details className="border-border mt-4 rounded-lg border">
+                <summary className="text-foreground hover:bg-sunken cursor-pointer rounded-lg px-4 py-3 text-[13px] font-medium">
+                  Section text
+                </summary>
+                <p className="border-border text-muted-foreground border-t px-4 py-3 text-[13px] whitespace-pre-wrap">
+                  {selected.text}
+                </p>
+              </details>
+            ) : null}
+          </Panel>
+        </div>
+
+        <aside className="space-y-6 lg:sticky lg:top-6">
+          <Panel
+            title="Prerequisites to test"
+            description={`${ticked.size} of ${prerequisites.length} selected`}
+          >
+            {prerequisites.length === 0 ? (
+              <EmptyState
+                icon={<ListChecksIcon />}
+                title="No prerequisites"
+                hint="Concepts appear here after analysis."
+                className="mb-4"
+              />
+            ) : (
+              <ul className="-mx-2 mb-4">
+                {prerequisites.map((concept) => (
+                  <li key={concept.id}>
+                    <label className="hover:bg-sunken flex cursor-pointer items-start gap-2.5 rounded-md px-2 py-2">
+                      <input
+                        type="checkbox"
+                        className="accent-primary mt-0.5 size-4 shrink-0"
+                        checked={ticked.has(concept.id)}
+                        onChange={(e) => {
+                          setTicked((prev) => {
+                            const next = new Set(prev);
+                            if (e.target.checked) next.add(concept.id);
+                            else next.delete(concept.id);
+                            return next;
+                          });
+                        }}
+                      />
+                      <span className="text-foreground">{concept.name}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Button
+              type="button"
+              className="w-full"
+              disabled={busy || ticked.size === 0}
+              onClick={generatePreQuiz}
+            >
+              <BusyLabel
+                busy={busy}
+                idle="Generate pre-quiz"
+                busyText="Generating…"
+              />
+            </Button>
+            {prerequisites.length > 0 && ticked.size === 0 ? (
+              <p className="field-hint mt-2">
+                Tick at least one prerequisite to generate the quiz.
+              </p>
+            ) : null}
+            {view.preQuizId ? (
+              <Link
+                href={`/lessons/${view.lesson.id}/quiz/pre`}
+                className="btn-secondary mt-2 w-full"
+              >
+                Open current pre-quiz
+              </Link>
+            ) : null}
+          </Panel>
+
+          {view.objectives.length > 0 ? (
+            <Panel title="Learning objectives">
+              <ul className="text-muted-foreground list-disc space-y-1.5 pl-4 text-[13px]">
+                {view.objectives.map((objective) => (
+                  <li key={objective}>{objective}</li>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
+
+          {view.reviewGuide ? (
+            <Panel
+              title="Review guide"
+              description={`From ${view.reviewGuide.previousLessonTitle}`}
+            >
+              <ul className="space-y-3">
+                {view.reviewGuide.items.map((item) => (
+                  <li key={item.conceptName}>
+                    <p className="text-foreground font-medium">
+                      {item.conceptName}
+                    </p>
+                    <p className="text-muted-foreground mt-0.5 text-[13px]">
+                      {item.reason}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
+        </aside>
+      </div>
+    </>
   );
 }

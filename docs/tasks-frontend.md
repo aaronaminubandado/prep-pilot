@@ -46,3 +46,22 @@ You may edit `src/app/` except `src/app/api/`, and `src/components/`. You write 
 - [x] Group exercises on screen 6
 - [x] Printable one-page lesson brief
 - [x] Student handout version of the review guide
+
+## SaaS UI redesign
+
+- [x] Design-system primitives (MetricCard, Panel, ListRow, EmptyState, BusyLabel) + globals utilities
+- [x] Shell, loading skeletons, lesson stepper polish
+- [x] Restyle all teacher and student screens without logic changes
+- [x] Empty / busy / responsive pass; lint, typecheck, test
+
+## Full UI redesign (navy and blue)
+
+Replaces the look in VISUAL.md at the product owner's request. VISUAL.md is a shared file and still describes the old red theme: update it once the other two people have been told.
+
+- [x] New tokens in `globals.css`: navy chrome, blue actions, green / amber / red / grey status, 8px controls, 12px cards
+- [x] Shell: navy top bar, white page-header band with breadcrumbs, numbered lesson step tabs
+- [x] Primitives: `PageHeader`, `SectionHeader`, `Panel`, `MetricCard`, `Meter`, `StatusChip`, `Avatar`, `Callout`, `EmptyState`, `ListRow`
+- [x] All nine screens rebuilt on the primitives; `error.tsx` and `not-found.tsx` added
+- [x] Insights and results show gap groups, misconceptions and "I don't know" answers from the existing views
+- [x] Quiz builder: pre/post switch, "Generate post-quiz" (existing API), student-link card, student-facing explanation per wrong option
+- [x] Checked at 390, 820 and 1280px against mock data; lint, typecheck, test

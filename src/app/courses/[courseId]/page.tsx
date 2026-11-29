@@ -1,16 +1,21 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { BookOpenIcon, PlusIcon } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { EmptyState } from "@/components/empty-state";
+import { ListRow } from "@/components/list-row";
 import { PageFallback } from "@/components/page-fallback";
+import { PageHeader } from "@/components/page-header";
+import { Panel } from "@/components/panel";
 import { RosterPanel } from "@/components/roster-panel";
-import { StatusChip } from "@/components/status-chip";
+import {
+  StatusChip,
+  humanize,
+  lessonStatusStage,
+  lessonStatusTone,
+} from "@/components/status-chip";
 import { getCourse } from "@/lib/queries";
-import type { LessonStatus } from "@/lib/schemas";
-
-function statusLabel(status: LessonStatus): string {
-  return status.replaceAll("_", " ");
-}
 
 export default function CoursePage({
   params,
@@ -32,52 +37,82 @@ async function CourseBody({
   await connection();
   const { courseId } = await params;
   const course = await getCourse(courseId);
+  const newLessonHref = `/courses/${course.id}/lessons/new`;
 
   return (
-    <AppShell section={course.name}>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-muted-foreground text-[13px]">Course</p>
-          <h1 className="text-[28px] font-semibold">{course.name}</h1>
-        </div>
-        <Link
-          href={`/courses/${course.id}/lessons/new`}
-          className="btn-primary"
+    <AppShell
+      header={
+        <PageHeader
+          breadcrumbs={[
+            { label: "Courses", href: "/" },
+            { label: course.name },
+          ]}
+          title={course.name}
+          description={`${course.lessons.length} lesson${
+            course.lessons.length === 1 ? "" : "s"
+          } · ${course.roster.length} student${
+            course.roster.length === 1 ? "" : "s"
+          }`}
+          actions={
+            <Link href={newLessonHref} className="btn-primary">
+              <PlusIcon className="size-4" aria-hidden />
+              New lesson
+            </Link>
+          }
+        />
+      }
+    >
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Panel
+          title="Lessons"
+          description="In curriculum order"
+          headingLevel={2}
+          flush={course.lessons.length > 0}
         >
-          + Lesson
-        </Link>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <section className="border-border bg-card rounded-[20px] border p-5">
-          <h2 className="mb-3 text-base font-semibold">Lessons</h2>
           {course.lessons.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No lessons yet.</p>
+            <EmptyState
+              icon={<BookOpenIcon />}
+              title="No lessons yet"
+              hint="Upload material to run the analysis and generate a pre-quiz."
+              action={
+                <Link href={newLessonHref} className="btn-primary">
+                  <PlusIcon className="size-4" aria-hidden />
+                  New lesson
+                </Link>
+              }
+            />
           ) : (
             <ul className="divide-border divide-y">
-              {course.lessons.map((lesson) => (
-                <li key={lesson.id}>
-                  <Link
-                    href={`/lessons/${lesson.id}/analysis`}
-                    className="hover:bg-sunken flex items-center justify-between gap-3 rounded-xl px-3.5 py-3"
-                  >
-                    <div>
-                      <p className="text-muted-foreground text-[13px]">
-                        Lesson {lesson.order}
+              {course.lessons.map((lesson) => {
+                const chip = (
+                  <StatusChip
+                    label={humanize(lesson.status)}
+                    count={lessonStatusStage(lesson.status)}
+                    tone={lessonStatusTone(lesson.status)}
+                  />
+                );
+                return (
+                  <li key={lesson.id}>
+                    <ListRow
+                      href={`/lessons/${lesson.id}/analysis`}
+                      leading={
+                        <span className="bg-secondary text-muted-foreground inline-flex size-8 items-center justify-center rounded-lg text-xs font-semibold tabular-nums">
+                          {lesson.order}
+                        </span>
+                      }
+                      trailing={<span className="hidden sm:block">{chip}</span>}
+                    >
+                      <p className="text-foreground truncate font-medium">
+                        {lesson.title}
                       </p>
-                      <p className="font-medium">{lesson.title}</p>
-                    </div>
-                    <StatusChip
-                      label={statusLabel(lesson.status)}
-                      count={`${lesson.order}`}
-                      tone="low"
-                    />
-                  </Link>
-                </li>
-              ))}
+                      <div className="mt-1.5 sm:hidden">{chip}</div>
+                    </ListRow>
+                  </li>
+                );
+              })}
             </ul>
           )}
-        </section>
+        </Panel>
 
         <RosterPanel courseId={course.id} roster={course.roster} />
       </div>
