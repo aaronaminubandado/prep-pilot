@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { BookOpenIcon, PlusIcon } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
+import { lessonEntryHref } from "@/components/lesson-stepper";
 import { ListRow } from "@/components/list-row";
 import { PageFallback } from "@/components/page-fallback";
 import { PageHeader } from "@/components/page-header";
@@ -11,7 +12,7 @@ import { Panel } from "@/components/panel";
 import { RosterPanel } from "@/components/roster-panel";
 import {
   StatusChip,
-  humanize,
+  formatLessonStatus,
   lessonStatusStage,
   lessonStatusTone,
 } from "@/components/status-chip";
@@ -86,7 +87,7 @@ async function CourseBody({
               {course.lessons.map((lesson) => {
                 const chip = (
                   <StatusChip
-                    label={humanize(lesson.status)}
+                    label={formatLessonStatus(lesson.status)}
                     count={lessonStatusStage(lesson.status)}
                     tone={lessonStatusTone(lesson.status)}
                   />
@@ -94,7 +95,7 @@ async function CourseBody({
                 return (
                   <li key={lesson.id}>
                     <ListRow
-                      href={`/lessons/${lesson.id}/analysis`}
+                      href={lessonEntryHref(lesson.id, lesson.status)}
                       leading={
                         <span className="bg-secondary text-muted-foreground inline-flex size-8 items-center justify-center rounded-lg text-xs font-semibold tabular-nums">
                           {lesson.order}

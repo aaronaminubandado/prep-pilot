@@ -14,12 +14,14 @@
       {
         "id": "student-10",
         "studentCode": "S1010",
-        "name": "Jamal Williams"
+        "name": "Jamal Williams",
+        "email": "jamal.williams@students.example.edu"
       },
       {
         "id": "student-17",
         "studentCode": "S1017",
-        "name": "Quinn Taylor"
+        "name": "Quinn Taylor",
+        "email": "quinn.taylor@students.example.edu"
       }
     ]
   },
@@ -49,112 +51,134 @@
     {
       "id": "student-01",
       "studentCode": "S1001",
-      "name": "Amara Okafor"
+      "name": "Amara Okafor",
+      "email": "amara.okafor@students.example.edu"
     },
     {
       "id": "student-02",
       "studentCode": "S1002",
-      "name": "Ben Carter"
+      "name": "Ben Carter",
+      "email": "ben.carter@students.example.edu"
     },
     {
       "id": "student-03",
       "studentCode": "S1003",
-      "name": "Chloe Dubois"
+      "name": "Chloe Dubois",
+      "email": "chloe.dubois@students.example.edu"
     },
     {
       "id": "student-04",
       "studentCode": "S1004",
-      "name": "Daniel Kim"
+      "name": "Daniel Kim",
+      "email": "daniel.kim@students.example.edu"
     },
     {
       "id": "student-05",
       "studentCode": "S1005",
-      "name": "Elena Petrova"
+      "name": "Elena Petrova",
+      "email": "elena.petrova@students.example.edu"
     },
     {
       "id": "student-06",
       "studentCode": "S1006",
-      "name": "Farid Haddad"
+      "name": "Farid Haddad",
+      "email": "farid.haddad@students.example.edu"
     },
     {
       "id": "student-07",
       "studentCode": "S1007",
-      "name": "Grace Liu"
+      "name": "Grace Liu",
+      "email": "grace.liu@students.example.edu"
     },
     {
       "id": "student-08",
       "studentCode": "S1008",
-      "name": "Hugo Fernandez"
+      "name": "Hugo Fernandez",
+      "email": "hugo.fernandez@students.example.edu"
     },
     {
       "id": "student-09",
       "studentCode": "S1009",
-      "name": "Isla Murray"
+      "name": "Isla Murray",
+      "email": "isla.murray@students.example.edu"
     },
     {
       "id": "student-11",
       "studentCode": "S1011",
-      "name": "Kira Novak"
+      "name": "Kira Novak",
+      "email": "kira.novak@students.example.edu"
     },
     {
       "id": "student-12",
       "studentCode": "S1012",
-      "name": "Liam O'Connor"
+      "name": "Liam O'Connor",
+      "email": "liam.oconnor@students.example.edu"
     },
     {
       "id": "student-13",
       "studentCode": "S1013",
-      "name": "Maya Patel"
+      "name": "Maya Patel",
+      "email": "maya.patel@students.example.edu"
     },
     {
       "id": "student-14",
       "studentCode": "S1014",
-      "name": "Noah Schmidt"
+      "name": "Noah Schmidt",
+      "email": "noah.schmidt@students.example.edu"
     },
     {
       "id": "student-15",
       "studentCode": "S1015",
-      "name": "Olivia Rossi"
+      "name": "Olivia Rossi",
+      "email": "olivia.rossi@students.example.edu"
     },
     {
       "id": "student-16",
       "studentCode": "S1016",
-      "name": "Pedro Alves"
+      "name": "Pedro Alves",
+      "email": "pedro.alves@students.example.edu"
     },
     {
       "id": "student-18",
       "studentCode": "S1018",
-      "name": "Rania Aziz"
+      "name": "Rania Aziz",
+      "email": "rania.aziz@students.example.edu"
     },
     {
       "id": "student-19",
       "studentCode": "S1019",
-      "name": "Sofia Jensen"
+      "name": "Sofia Jensen",
+      "email": "sofia.jensen@students.example.edu"
     },
     {
       "id": "student-20",
       "studentCode": "S1020",
-      "name": "Tomas Horvath"
+      "name": "Tomas Horvath",
+      "email": "tomas.horvath@students.example.edu"
     },
     {
       "id": "student-21",
       "studentCode": "S1021",
-      "name": "Uma Reddy"
+      "name": "Uma Reddy",
+      "email": "uma.reddy@students.example.edu"
     },
     {
       "id": "student-22",
       "studentCode": "S1022",
-      "name": "Victor Nguyen"
+      "name": "Victor Nguyen",
+      "email": "victor.nguyen@students.example.edu"
     },
     {
       "id": "student-23",
       "studentCode": "S1023",
-      "name": "Wen Zhang"
+      "name": "Wen Zhang",
+      "email": "wen.zhang@students.example.edu"
     },
     {
       "id": "student-24",
       "studentCode": "S1024",
-      "name": "Yusuf Demir"
+      "name": "Yusuf Demir",
+      "email": "yusuf.demir@students.example.edu"
     }
   ],
   "mastery": [
@@ -1080,7 +1104,8 @@
       "student": {
         "id": "student-16",
         "studentCode": "S1016",
-        "name": "Pedro Alves"
+        "name": "Pedro Alves",
+        "email": "pedro.alves@students.example.edu"
       },
       "reason": "multiple_gaps",
       "conceptNames": [
@@ -1093,7 +1118,8 @@
       "student": {
         "id": "student-18",
         "studentCode": "S1018",
-        "name": "Rania Aziz"
+        "name": "Rania Aziz",
+        "email": "rania.aziz@students.example.edu"
       },
       "reason": "multiple_gaps",
       "conceptNames": [
@@ -1106,7 +1132,8 @@
       "student": {
         "id": "student-21",
         "studentCode": "S1021",
-        "name": "Uma Reddy"
+        "name": "Uma Reddy",
+        "email": "uma.reddy@students.example.edu"
       },
       "reason": "multiple_gaps",
       "conceptNames": [
@@ -1119,7 +1146,8 @@
       "student": {
         "id": "student-06",
         "studentCode": "S1006",
-        "name": "Farid Haddad"
+        "name": "Farid Haddad",
+        "email": "farid.haddad@students.example.edu"
       },
       "reason": "multiple_gaps",
       "conceptNames": ["Nested loops", "Swapping two values"]
@@ -1128,7 +1156,8 @@
       "student": {
         "id": "student-08",
         "studentCode": "S1008",
-        "name": "Hugo Fernandez"
+        "name": "Hugo Fernandez",
+        "email": "hugo.fernandez@students.example.edu"
       },
       "reason": "multiple_gaps",
       "conceptNames": ["Arrays and indexing", "Nested loops"]
@@ -1137,7 +1166,8 @@
       "student": {
         "id": "student-12",
         "studentCode": "S1012",
-        "name": "Liam O'Connor"
+        "name": "Liam O'Connor",
+        "email": "liam.oconnor@students.example.edu"
       },
       "reason": "multiple_gaps",
       "conceptNames": ["Nested loops", "Swapping two values"]
@@ -1146,7 +1176,8 @@
       "student": {
         "id": "student-24",
         "studentCode": "S1024",
-        "name": "Yusuf Demir"
+        "name": "Yusuf Demir",
+        "email": "yusuf.demir@students.example.edu"
       },
       "reason": "multiple_gaps",
       "conceptNames": ["Nested loops", "Swapping two values"]
@@ -1155,7 +1186,8 @@
       "student": {
         "id": "student-10",
         "studentCode": "S1010",
-        "name": "Jamal Williams"
+        "name": "Jamal Williams",
+        "email": "jamal.williams@students.example.edu"
       },
       "reason": "did_not_answer",
       "conceptNames": []
@@ -1164,7 +1196,8 @@
       "student": {
         "id": "student-17",
         "studentCode": "S1017",
-        "name": "Quinn Taylor"
+        "name": "Quinn Taylor",
+        "email": "quinn.taylor@students.example.edu"
       },
       "reason": "did_not_answer",
       "conceptNames": []
@@ -1303,6 +1336,113 @@
       "conceptName": "Swapping two values",
       "count": 1,
       "answered": 44
+    }
+  ],
+  "studentWrongAnswers": [
+    {
+      "studentId": "student-16",
+      "conceptName": "Arrays and indexing",
+      "questionPrompt": "An array has 6 items and indexing starts at 0. What is the index of the last item?",
+      "selectedText": "6",
+      "misconception": "Uses the length as the last index"
+    },
+    {
+      "studentId": "student-16",
+      "conceptName": "Nested loops",
+      "questionPrompt": "An outer loop runs 3 times. On each pass, an inner loop runs 4 times and prints one star each time. How many stars are printed in total?",
+      "selectedText": "7",
+      "misconception": "Adds the loop counts instead of multiplying"
+    },
+    {
+      "studentId": "student-16",
+      "conceptName": "Swapping two values",
+      "questionPrompt": "a = 3 and b = 8. Then two statements run in this order: a = b, then b = a. What are a and b afterwards?",
+      "selectedText": "a = 8, b = 3",
+      "misconception": "Thinks two assignments swap the values"
+    },
+    {
+      "studentId": "student-18",
+      "conceptName": "Nested loops",
+      "questionPrompt": "The outer loop counts i from 0 to 2. For each i, the inner loop counts j from 0 up to and including i and prints one line each time. How many lines are printed?",
+      "selectedText": "9",
+      "misconception": "Assumes the inner loop always runs the full count"
+    },
+    {
+      "studentId": "student-18",
+      "conceptName": "Swapping two values",
+      "questionPrompt": "a = 3 and b = 8. Then two statements run in this order: a = b, then b = a. What are a and b afterwards?",
+      "selectedText": "a = 8, b = 3",
+      "misconception": "Thinks two assignments swap the values"
+    },
+    {
+      "studentId": "student-21",
+      "conceptName": "Arrays and indexing",
+      "questionPrompt": "An array has 6 items and indexing starts at 0. What is the index of the last item?",
+      "selectedText": null,
+      "misconception": "Not yet learned (I don't know)"
+    },
+    {
+      "studentId": "student-21",
+      "conceptName": "Swapping two values",
+      "questionPrompt": "a = 3 and b = 8. Then two statements run in this order: a = b, then b = a. What are a and b afterwards?",
+      "selectedText": "a = 8, b = 3",
+      "misconception": "Thinks two assignments swap the values"
+    },
+    {
+      "studentId": "student-06",
+      "conceptName": "Nested loops",
+      "questionPrompt": "An outer loop runs 3 times. On each pass, an inner loop runs 4 times and prints one star each time. How many stars are printed in total?",
+      "selectedText": "7",
+      "misconception": "Adds the loop counts instead of multiplying"
+    },
+    {
+      "studentId": "student-06",
+      "conceptName": "Swapping two values",
+      "questionPrompt": "a = 3 and b = 8. Then two statements run in this order: a = b, then b = a. What are a and b afterwards?",
+      "selectedText": "a = 8, b = 3",
+      "misconception": "Thinks two assignments swap the values"
+    },
+    {
+      "studentId": "student-08",
+      "conceptName": "Arrays and indexing",
+      "questionPrompt": "An array has 6 items and indexing starts at 0. What is the index of the last item?",
+      "selectedText": "6",
+      "misconception": "Uses the length as the last index"
+    },
+    {
+      "studentId": "student-08",
+      "conceptName": "Nested loops",
+      "questionPrompt": "The outer loop counts i from 0 to 2. For each i, the inner loop counts j from 0 up to and including i and prints one line each time. How many lines are printed?",
+      "selectedText": "3",
+      "misconception": "Counts only the outer loop"
+    },
+    {
+      "studentId": "student-12",
+      "conceptName": "Nested loops",
+      "questionPrompt": "The outer loop counts i from 0 to 2. For each i, the inner loop counts j from 0 up to and including i and prints one line each time. How many lines are printed?",
+      "selectedText": "9",
+      "misconception": "Assumes the inner loop always runs the full count"
+    },
+    {
+      "studentId": "student-12",
+      "conceptName": "Swapping two values",
+      "questionPrompt": "a = 3 and b = 8. Then two statements run in this order: a = b, then b = a. What are a and b afterwards?",
+      "selectedText": "a = 8, b = 3",
+      "misconception": "Thinks two assignments swap the values"
+    },
+    {
+      "studentId": "student-24",
+      "conceptName": "Nested loops",
+      "questionPrompt": "An outer loop runs 3 times. On each pass, an inner loop runs 4 times and prints one star each time. How many stars are printed in total?",
+      "selectedText": "7",
+      "misconception": "Adds the loop counts instead of multiplying"
+    },
+    {
+      "studentId": "student-24",
+      "conceptName": "Swapping two values",
+      "questionPrompt": "a = 3 and b = 8. Then two statements run in this order: a = b, then b = a. What are a and b afterwards?",
+      "selectedText": "a = 8, b = 3",
+      "misconception": "Thinks two assignments swap the values"
     }
   ],
   "recommendations": {

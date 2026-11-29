@@ -24,6 +24,13 @@ type LlmQuestion = {
   correctIndex: number;
 };
 
+function normalizeConcept(name: string): string {
+  return name
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 /** Map LLM questions onto DB concepts even when names differ slightly. */
 function questionsForConcepts(
   questions: LlmQuestion[],
@@ -43,16 +50,38 @@ function questionsForConcepts(
   }[] = [];
 
   for (const concept of concepts) {
-    const matches = questions
+    const exact = questions
       .map((q, index) => ({ q, index }))
       .filter(
         ({ q, index }) =>
           !used.has(index) &&
-          q.conceptName.toLowerCase() === concept.name.toLowerCase(),
+          q.conceptName.trim().toLowerCase() ===
+            concept.name.trim().toLowerCase(),
       );
+
+    const normTarget = normalizeConcept(concept.name);
+    const fuzzy =
+      exact.length >= 2
+        ? exact
+        : [
+            ...exact,
+            ...questions
+              .map((q, index) => ({ q, index }))
+              .filter(({ q, index }) => {
+                if (used.has(index)) return false;
+                if (exact.some((e) => e.index === index)) return false;
+                const normQ = normalizeConcept(q.conceptName);
+                return (
+                  normQ === normTarget ||
+                  normQ.includes(normTarget) ||
+                  normTarget.includes(normQ)
+                );
+              }),
+          ];
+
     const picked =
-      matches.length > 0
-        ? matches.slice(0, 2)
+      fuzzy.length > 0
+        ? fuzzy.slice(0, 2)
         : questions
             .map((q, index) => ({ q, index }))
             .filter(({ index }) => !used.has(index))
@@ -137,6 +166,32 @@ export async function POST(
       return jsonError("No concepts selected for this quiz", 400);
     }
 
+    const existing = await prisma.assessment.findUnique({
+      where: { lessonId_kind: { lessonId, kind: parsed.data.kind } },
+      include: {
+        questions: {
+          select: { _count: { select: { responses: true } } },
+        },
+      },
+    });
+    if (existing) {
+      if (existing.status !== "draft") {
+        return jsonError(
+          `Cannot regenerate a ${parsed.data.kind}-quiz once it has been published or closed.`,
+          409,
+        );
+      }
+      const hasResponses = existing.questions.some(
+        (q) => q._count.responses > 0,
+      );
+      if (hasResponses) {
+        return jsonError(
+          `Cannot regenerate a ${parsed.data.kind}-quiz that already has student responses.`,
+          409,
+        );
+      }
+    }
+
     const llm = await generateAssessment(
       concepts.map((c) => ({ name: c.name, kind: c.kind })),
       parsed.data.kind,
@@ -147,30 +202,28 @@ export async function POST(
       return jsonError("Quiz generation returned no usable questions", 502);
     }
 
-    const existing = await prisma.assessment.findUnique({
-      where: { lessonId_kind: { lessonId, kind: parsed.data.kind } },
-    });
-    if (existing) {
-      await prisma.question.deleteMany({
-        where: { assessmentId: existing.id },
-      });
-      await prisma.assessment.delete({ where: { id: existing.id } });
-    }
-
-    const created = await prisma.assessment.create({
-      data: {
-        lessonId,
-        kind: parsed.data.kind,
-        status: "draft",
-        questions: {
-          create: rows.map((row) => ({
-            conceptId: row.conceptId,
-            prompt: row.prompt,
-            options: row.options,
-            correctIndex: row.correctIndex,
-          })),
+    const created = await prisma.$transaction(async (tx) => {
+      if (existing) {
+        await tx.question.deleteMany({
+          where: { assessmentId: existing.id },
+        });
+        await tx.assessment.delete({ where: { id: existing.id } });
+      }
+      return tx.assessment.create({
+        data: {
+          lessonId,
+          kind: parsed.data.kind,
+          status: "draft",
+          questions: {
+            create: rows.map((row) => ({
+              conceptId: row.conceptId,
+              prompt: row.prompt,
+              options: row.options,
+              correctIndex: row.correctIndex,
+            })),
+          },
         },
-      },
+      });
     });
 
     const body: GenerateAssessmentResponse = { assessmentId: created.id };

@@ -34,7 +34,7 @@ async function QuizBuilderBody({
   ].join("-");
 
   return (
-    <LessonWorkspace lesson={view.lesson} step="quiz">
+    <LessonWorkspace lesson={view.lesson} step={kind}>
       <QuizBuilderClient key={clientKey} view={view} />
     </LessonWorkspace>
   );

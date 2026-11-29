@@ -102,10 +102,14 @@ export async function POST(
         });
         order += 1;
 
-        const linked = [...section.teaches, ...section.reliesOn];
-        for (const name of linked) {
-          const conceptId = conceptIds.get(name);
-          if (!conceptId) continue;
+        const linkedIds = [
+          ...new Set(
+            [...section.teaches, ...section.reliesOn]
+              .map((name) => conceptIds.get(name))
+              .filter((id): id is string => Boolean(id)),
+          ),
+        ];
+        for (const conceptId of linkedIds) {
           await tx.sectionConcept.create({
             data: { sectionId: sectionRow.id, conceptId },
           });

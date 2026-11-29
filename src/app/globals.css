@@ -323,7 +323,6 @@
   }
   .list-row[data-selected="true"] {
     background-color: var(--accent);
-    box-shadow: inset 2px 0 0 var(--primary);
   }
   .data-table {
     @apply w-full border-separate border-spacing-0 text-left text-sm;

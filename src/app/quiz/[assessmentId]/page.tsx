@@ -10,7 +10,7 @@ export default function StudentQuizPage({
   params: Promise<{ assessmentId: string }>;
 }) {
   return (
-    <Suspense fallback={<PageFallback />}>
+    <Suspense fallback={<PageFallback student />}>
       <StudentQuizBody params={params} />
     </Suspense>
   );

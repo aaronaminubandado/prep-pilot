@@ -35,8 +35,8 @@ const LESSON_STEPS = [
   },
   {
     icon: ScaleIcon,
-    title: "Compare the results",
-    text: "Set predicted difficulty against what the post-quiz shows.",
+    title: "Run post-quiz & compare",
+    text: "Send a post-quiz and set predicted difficulty against actual results.",
   },
 ] as const;
 

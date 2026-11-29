@@ -11,7 +11,7 @@ export default function StudentHandoutPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<PageFallback />}>
+    <Suspense fallback={<PageFallback student />}>
       <StudentHandoutBody params={params} />
     </Suspense>
   );

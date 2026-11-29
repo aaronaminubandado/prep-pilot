@@ -3,7 +3,7 @@ import { LessonStepper, type LessonStep } from "@/components/lesson-stepper";
 import { PageHeader } from "@/components/page-header";
 import {
   StatusChip,
-  humanize,
+  formatLessonStatus,
   lessonStatusStage,
   lessonStatusTone,
 } from "@/components/status-chip";
@@ -31,7 +31,7 @@ export function LessonWorkspace({
           title={lesson.title}
           meta={
             <StatusChip
-              label={humanize(lesson.status)}
+              label={formatLessonStatus(lesson.status)}
               count={lessonStatusStage(lesson.status)}
               tone={lessonStatusTone(lesson.status)}
             />

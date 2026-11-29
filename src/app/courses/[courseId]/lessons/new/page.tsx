@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { AppShell } from "@/components/app-shell";
 import { NewLessonForm } from "@/components/new-lesson-form";
-import { PageFallback } from "@/components/page-fallback";
 import { PageHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
+import { getCourse } from "@/lib/queries";
+import { NewLessonFallback } from "./loading";
 
 const AFTER_UPLOAD = [
   "The material is split into sections in the order you teach them.",
@@ -14,23 +15,29 @@ const AFTER_UPLOAD = [
 
 export default function NewLessonPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ courseId: string }>;
+  searchParams: Promise<{ notes?: string; from?: string }>;
 }) {
   return (
-    <Suspense fallback={<PageFallback />}>
-      <NewLessonBody params={params} />
+    <Suspense fallback={<NewLessonFallback />}>
+      <NewLessonBody params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
 async function NewLessonBody({
   params,
+  searchParams,
 }: {
   params: Promise<{ courseId: string }>;
+  searchParams: Promise<{ notes?: string; from?: string }>;
 }) {
   await connection();
-  const { courseId } = await params;
+  const [{ courseId }, query] = await Promise.all([params, searchParams]);
+  const course = await getCourse(courseId).catch(() => null);
+  const courseName = course?.name ?? "Course";
 
   return (
     <AppShell
@@ -38,7 +45,7 @@ async function NewLessonBody({
         <PageHeader
           breadcrumbs={[
             { label: "Courses", href: "/" },
-            { label: "Course", href: `/courses/${courseId}` },
+            { label: courseName, href: `/courses/${courseId}` },
             { label: "New lesson" },
           ]}
           title="New lesson"
@@ -47,7 +54,11 @@ async function NewLessonBody({
       }
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <NewLessonForm courseId={courseId} />
+        <NewLessonForm
+          courseId={courseId}
+          initialNotes={query.notes}
+          fromLesson={query.from}
+        />
         <Panel title="What happens next" headingLevel={2}>
           <ol className="space-y-3">
             {AFTER_UPLOAD.map((text, index) => (

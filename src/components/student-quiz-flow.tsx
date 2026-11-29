@@ -1,11 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CircleCheckIcon,
+  HelpCircleIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { BusyLabel } from "@/components/busy-label";
 import { Meter } from "@/components/meter";
+import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +21,7 @@ import type {
   StudentQuizView,
   SubmitResponsesResponse,
 } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
 
 const OPTION_KEYS = "ABCDEFGH";
 
@@ -35,10 +42,8 @@ export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
   const question = view.questions[index];
   const progress = useMemo(
     () =>
-      view.questions.length
-        ? ((index + (feedback ? 1 : 0)) / view.questions.length) * 100
-        : 0,
-    [feedback, index, view.questions.length],
+      view.questions.length ? ((index + 1) / view.questions.length) * 100 : 0,
+    [index, view.questions.length],
   );
 
   async function identify(event: React.FormEvent) {
@@ -102,20 +107,70 @@ export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
     }
   }
 
+  const kindLabel = view.kind === "pre" ? "Pre-quiz" : "Post-quiz";
   const context = (
     <p className="text-muted-foreground text-[13px]">
-      {view.courseName} · {view.lessonTitle}
+      {view.courseName} · {view.lessonTitle} · {kindLabel}
     </p>
   );
+
+  if (view.status !== "open") {
+    const isClosed = view.status === "closed";
+    return (
+      <AppShell student>
+        <div className="panel mx-auto max-w-md p-5 sm:p-8">
+          {context}
+          <h1 className="page-title mt-1">
+            {isClosed ? "This quiz is closed" : "This quiz is not open yet"}
+          </h1>
+          <p className="text-muted-foreground mt-2">
+            {isClosed
+              ? `Submissions for this ${kindLabel.toLowerCase()} have closed. Check with your teacher if you still need to complete it.`
+              : `Your teacher is still preparing this ${kindLabel.toLowerCase()}. Check back once they share the open link.`}
+          </p>
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (view.questions.length === 0) {
+    return (
+      <AppShell student>
+        <div className="panel mx-auto max-w-md p-5 sm:p-8">
+          {context}
+          <h1 className="page-title mt-1">No questions yet</h1>
+          <p className="text-muted-foreground mt-2">
+            No questions are available in this {kindLabel.toLowerCase()} yet.
+          </p>
+        </div>
+      </AppShell>
+    );
+  }
 
   if (!identity) {
     return (
       <AppShell student>
         <div className="panel mx-auto max-w-md p-5 sm:p-8">
-          {context}
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusChip
+              label={kindLabel}
+              count={`${view.questions.length} question${
+                view.questions.length === 1 ? "" : "s"
+              }`}
+              tone="info"
+            />
+            <span className="text-muted-foreground text-xs">
+              Ungraded check-in
+            </span>
+          </div>
+          <p className="text-muted-foreground mt-3 text-[13px]">
+            {view.courseName} · {view.lessonTitle}
+          </p>
           <h1 className="page-title mt-1">Enter your student ID</h1>
           <p className="text-muted-foreground mt-1">
-            Use the ID your teacher has on the class list.
+            Use the ID on your class list. Your answers help your teacher plan
+            the lesson — if you aren&apos;t sure yet, choosing &ldquo;I
+            don&apos;t know&rdquo; is always fine.
           </p>
           <form className="mt-6 space-y-5" onSubmit={identify}>
             <div className="space-y-1.5">
@@ -125,6 +180,7 @@ export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 className="h-11 font-mono"
+                placeholder="e.g. S1001"
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
@@ -199,7 +255,7 @@ export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
                         ) : null}
                         <p className="text-foreground mt-1.5">
                           {item.selected === null
-                            ? "You chose I don't know."
+                            ? "You chose \"I don't know\" — your teacher will see this hasn't been covered yet."
                             : item.explanation}
                         </p>
                       </li>
@@ -214,20 +270,21 @@ export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
     );
   }
 
-  const options = [...(question?.options ?? []), "I don't know"];
+  const options = question?.options ?? [];
   const isLast = index >= view.questions.length - 1;
   const unanswered = answers[question.id] === undefined;
+  const dontKnowSelected = answers[question.id] === null;
 
   return (
     <AppShell student>
       <div className="panel">
         <div className="border-border border-b p-5 sm:px-8">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-foreground text-sm font-semibold">
+            <p className="text-foreground text-sm font-semibold tabular-nums">
               Question {index + 1} of {view.questions.length}
             </p>
             <p className="text-muted-foreground truncate text-[13px]">
-              {identity.name}
+              {identity.name} · {kindLabel}
             </p>
           </div>
           <Progress
@@ -250,37 +307,65 @@ export function StudentQuizFlow({ view }: { view: StudentQuizView }) {
             aria-labelledby="question-prompt"
           >
             {options.map((option, optionIndex) => {
-              const dontKnow = optionIndex === options.length - 1;
-              const value = dontKnow ? null : optionIndex;
-              const selected = answers[question.id] === value;
+              const selected = answers[question.id] === optionIndex;
               return (
-                <li key={`${question.id}-${option}`}>
+                <li key={`${question.id}-${optionIndex}`}>
                   <button
                     type="button"
                     aria-pressed={selected}
                     onClick={() =>
                       setAnswers((prev) => ({
                         ...prev,
-                        [question.id]: value,
+                        [question.id]: optionIndex,
                       }))
                     }
                     className="choice min-h-12"
                   >
                     <span className="choice-key" aria-hidden>
-                      {dontKnow ? "?" : (OPTION_KEYS[optionIndex] ?? "")}
+                      {OPTION_KEYS[optionIndex] ?? ""}
                     </span>
-                    <span
-                      className={
-                        dontKnow ? "text-muted-foreground" : "text-foreground"
-                      }
-                    >
-                      {option}
-                    </span>
+                    <span className="text-foreground">{option}</span>
                   </button>
                 </li>
               );
             })}
           </ul>
+
+          <div className="mt-5">
+            <div className="mb-3 flex items-center gap-3" aria-hidden>
+              <span className="bg-border h-px flex-1" />
+              <span className="text-muted-foreground text-xs">
+                not sure yet?
+              </span>
+              <span className="bg-border h-px flex-1" />
+            </div>
+            <button
+              type="button"
+              aria-pressed={dontKnowSelected}
+              onClick={() =>
+                setAnswers((prev) => ({
+                  ...prev,
+                  [question.id]: null,
+                }))
+              }
+              className={cn(
+                "choice min-h-12 border-dashed",
+                !dontKnowSelected && "bg-sunken",
+              )}
+            >
+              <span className="choice-key" aria-hidden>
+                <HelpCircleIcon className="size-3.5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="text-foreground block font-medium">
+                  I don&apos;t know
+                </span>
+                <span className="text-muted-foreground block text-xs">
+                  Helps your teacher see what hasn&apos;t been learned yet
+                </span>
+              </span>
+            </button>
+          </div>
         </div>
 
         <div className="border-border bg-sunken flex items-center justify-between gap-3 rounded-b-xl border-t px-5 py-4 sm:px-8">

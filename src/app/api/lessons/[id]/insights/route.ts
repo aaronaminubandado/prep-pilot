@@ -123,13 +123,7 @@ export async function POST(
       })),
     };
     const llm = await generatePreInsights(analysis, classStats);
-    const sectionTitles = new Set(analysis.sections.map((s) => s.title));
-    const conceptNames = new Set(analysis.concepts.map((c) => c.name));
-    const items = llm.recommendations.filter((item) => {
-      if (item.targetKind === "section") return sectionTitles.has(item.target);
-      if (item.targetKind === "concept") return conceptNames.has(item.target);
-      return true;
-    });
+    const items = llm.recommendations;
     const basedOnResponses = computeParticipation(evidence).answered;
     await prisma.insight.upsert({
       where: { lessonId_phase: { lessonId, phase: "pre" } },

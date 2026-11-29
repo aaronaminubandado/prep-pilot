@@ -4,10 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  ArrowRightIcon,
   CheckIcon,
   ClipboardListIcon,
   CopyIcon,
+  EyeIcon,
+  LockIcon,
   MailIcon,
+  RefreshCwIcon,
+  RotateCcwIcon,
   Trash2Icon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,7 +24,16 @@ import { SectionHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
 import { StatusChip, type Tone } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type {
   AssessmentStatus,
   QuizBuilderView,
@@ -86,14 +100,83 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
   const [questions, setQuestions] = useState(view.assessment?.questions ?? []);
   const [status, setStatus] = useState(view.assessment?.status ?? "draft");
   const [busy, setBusy] = useState<
-    "save" | "publish" | "send" | "generate" | null
+    "save" | "publish" | "close" | "send" | "generate" | null
   >(null);
+  const [closeOpen, setCloseOpen] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const assessmentId = view.assessment?.id;
   const kindLabel = view.kind === "pre" ? "Pre-quiz" : "Post-quiz";
 
+  function updatePrompt(index: number, prompt: string) {
+    setQuestions((prev) =>
+      prev.map((q, i) => (i === index ? { ...q, prompt } : q)),
+    );
+  }
+
+  function setCorrectOption(qIndex: number, nextCorrect: number) {
+    setQuestions((prev) =>
+      prev.map((q, i) => {
+        if (i !== qIndex) return q;
+        return {
+          ...q,
+          correctIndex: nextCorrect,
+          options: q.options.map((opt, oIndex) => {
+            if (oIndex === nextCorrect) {
+              return { ...opt, misconception: null, explanation: null };
+            }
+            return {
+              ...opt,
+              misconception: opt.misconception ?? "",
+              explanation: opt.explanation ?? "",
+            };
+          }),
+        };
+      }),
+    );
+  }
+
+  function updateOptionField(
+    qIndex: number,
+    oIndex: number,
+    field: "text" | "misconception" | "explanation",
+    value: string,
+  ) {
+    setQuestions((prev) =>
+      prev.map((q, i) => {
+        if (i !== qIndex) return q;
+        return {
+          ...q,
+          options: q.options.map((opt, idx) =>
+            idx === oIndex ? { ...opt, [field]: value } : opt,
+          ),
+        };
+      }),
+    );
+  }
+
   async function save(nextStatus?: "open" | "closed") {
     if (!assessmentId) return;
-    setBusy(nextStatus === "open" ? "publish" : "save");
+    if (status === "draft" && questions.length === 0) {
+      toast.error("Keep at least one question before saving or publishing");
+      return;
+    }
+    if (
+      status === "draft" &&
+      questions.some(
+        (q) => !q.prompt.trim() || q.options.some((opt) => !opt.text.trim()),
+      )
+    ) {
+      toast.error("Every question prompt and answer option must have text");
+      return;
+    }
+
+    setBusy(
+      nextStatus === "open"
+        ? "publish"
+        : nextStatus === "closed"
+          ? "close"
+          : "save",
+    );
     try {
       const payload: {
         questions?: {
@@ -107,8 +190,20 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
       if (questions.length > 0 && status === "draft") {
         payload.questions = questions.map((q) => ({
           id: q.id,
-          prompt: q.prompt,
-          options: q.options,
+          prompt: q.prompt.trim(),
+          options: q.options.map((opt, oIndex) =>
+            oIndex === q.correctIndex
+              ? {
+                  text: opt.text.trim(),
+                  misconception: null,
+                  explanation: null,
+                }
+              : {
+                  text: opt.text.trim(),
+                  misconception: opt.misconception?.trim() || null,
+                  explanation: opt.explanation?.trim() || null,
+                },
+          ),
           correctIndex: q.correctIndex,
         }));
       }
@@ -133,7 +228,12 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
         return;
       }
       if (json.status) setStatus(json.status as typeof status);
-      toast.success(nextStatus === "open" ? "Published" : "Saved");
+      if (nextStatus === "closed") {
+        setCloseOpen(false);
+        toast.success(`${kindLabel} closed`);
+      } else {
+        toast.success(nextStatus === "open" ? "Published" : "Saved");
+      }
       router.refresh();
     } finally {
       setBusy(null);
@@ -244,6 +344,8 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
   }
 
   const rosterSize = view.submitted.length + view.notSubmitted.length;
+  const previewQuestion =
+    previewIndex !== null ? questions[previewIndex] : undefined;
 
   return (
     <>
@@ -253,10 +355,10 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
         title={`${kindLabel} builder`}
         description={
           status === "draft"
-            ? "Edit the questions, then publish to get the student link."
+            ? "Review and edit questions, answer keys, and student explanations before publishing."
             : status === "open"
-              ? "This quiz is published. Questions can no longer be edited."
-              : "This quiz is closed."
+              ? "This quiz is open to students. Close it when responses are in."
+              : "This quiz is closed. No new submissions are accepted."
         }
         actions={
           <>
@@ -272,7 +374,16 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={busy !== null}
+                  disabled={busy !== null || questions.length === 0}
+                  onClick={() => setPreviewIndex(0)}
+                >
+                  <EyeIcon aria-hidden />
+                  Preview as student
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy !== null || questions.length === 0}
                   onClick={() => save()}
                 >
                   <BusyLabel
@@ -283,7 +394,7 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
                 </Button>
                 <Button
                   type="button"
-                  disabled={busy !== null}
+                  disabled={busy !== null || questions.length === 0}
                   onClick={() => save("open")}
                 >
                   <BusyLabel
@@ -293,45 +404,192 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
                   />
                 </Button>
               </>
-            ) : null}
+            ) : status === "open" ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy !== null}
+                onClick={() => setCloseOpen(true)}
+              >
+                <LockIcon aria-hidden />
+                Close quiz
+              </Button>
+            ) : (
+              <Link
+                href={
+                  view.kind === "pre"
+                    ? `/lessons/${view.lesson.id}/insights`
+                    : `/lessons/${view.lesson.id}/results`
+                }
+                className="btn-primary"
+              >
+                {view.kind === "pre" ? "View insights" : "View results"}
+                <ArrowRightIcon aria-hidden />
+              </Link>
+            )}
           </>
         }
       />
 
+      <Dialog open={closeOpen} onOpenChange={setCloseOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Close {kindLabel.toLowerCase()}?</DialogTitle>
+            <DialogDescription>
+              {view.submitted.length} of {rosterSize} students have submitted.{" "}
+              {view.notSubmitted.length > 0
+                ? `${view.notSubmitted.length} have not submitted yet. `
+                : ""}
+              Closing stops new submissions and marks this step complete.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy !== null}
+              onClick={() => setCloseOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => save("closed")}
+            >
+              <BusyLabel
+                busy={busy === "close"}
+                idle="Close quiz"
+                busyText="Closing…"
+              />
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={previewQuestion !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setPreviewIndex(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              Student view preview{" "}
+              {previewIndex !== null
+                ? `(${previewIndex + 1} of ${questions.length})`
+                : ""}
+            </DialogTitle>
+            <DialogDescription>
+              Answer keys, misconceptions, and explanations are hidden while
+              students answer.
+            </DialogDescription>
+          </DialogHeader>
+          {previewQuestion ? (
+            <div className="space-y-4">
+              <p className="text-foreground text-base font-semibold">
+                {previewQuestion.prompt}
+              </p>
+              <ul className="space-y-2">
+                {previewQuestion.options.map((opt, idx) => (
+                  <li
+                    key={idx}
+                    className="border-border bg-card flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm"
+                  >
+                    <span className="choice-key" aria-hidden>
+                      {OPTION_KEYS[idx] ?? idx + 1}
+                    </span>
+                    <span className="text-foreground">{opt.text}</span>
+                  </li>
+                ))}
+                <li className="border-border bg-sunken flex items-center gap-3 rounded-lg border border-dashed px-3 py-2.5 text-sm">
+                  <span className="choice-key" aria-hidden>
+                    ?
+                  </span>
+                  <span className="text-muted-foreground">
+                    I don&apos;t know
+                  </span>
+                </li>
+              </ul>
+            </div>
+          ) : null}
+          <DialogFooter className="sm:justify-between">
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={previewIndex === null || previewIndex <= 0}
+                onClick={() =>
+                  setPreviewIndex((i) => (i !== null ? Math.max(0, i - 1) : 0))
+                }
+              >
+                Previous
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={
+                  previewIndex === null || previewIndex >= questions.length - 1
+                }
+                onClick={() =>
+                  setPreviewIndex((i) =>
+                    i !== null ? Math.min(questions.length - 1, i + 1) : 0,
+                  )
+                }
+              >
+                Next
+              </Button>
+            </div>
+            <Button type="button" onClick={() => setPreviewIndex(null)}>
+              Close preview
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {status !== "draft" ? (
         <Panel
           title="Student link"
-          description="Students open this link and enter their student ID."
+          description={
+            status === "open"
+              ? "Students open this link and enter their student ID."
+              : "Submissions are closed for this link."
+          }
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <p className="border-border bg-sunken text-foreground min-w-0 flex-1 rounded-lg border px-3 py-2.5 font-mono text-[13px] break-all">
               {view.quizUrl ?? "The link appears once the quiz is published."}
             </p>
-            <div className="flex shrink-0 gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="flex-1 sm:flex-none"
-                disabled={!view.quizUrl}
-                onClick={copyLink}
-              >
-                <CopyIcon aria-hidden />
-                Copy link
-              </Button>
-              <Button
-                type="button"
-                className="flex-1 sm:flex-none"
-                disabled={busy !== null}
-                onClick={send}
-              >
-                {busy === "send" ? null : <MailIcon aria-hidden />}
-                <BusyLabel
-                  busy={busy === "send"}
-                  idle="Email link to class"
-                  busyText="Sending…"
-                />
-              </Button>
-            </div>
+            {status === "open" ? (
+              <div className="flex shrink-0 gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1 sm:flex-none"
+                  disabled={!view.quizUrl}
+                  onClick={copyLink}
+                >
+                  <CopyIcon aria-hidden />
+                  Copy link
+                </Button>
+                <Button
+                  type="button"
+                  className="flex-1 sm:flex-none"
+                  disabled={busy !== null}
+                  onClick={send}
+                >
+                  {busy === "send" ? null : <MailIcon aria-hidden />}
+                  <BusyLabel
+                    busy={busy === "send"}
+                    idle="Email link to class"
+                    busyText="Sending…"
+                  />
+                </Button>
+              </div>
+            ) : null}
           </div>
         </Panel>
       ) : null}
@@ -340,8 +598,18 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
         {questions.length === 0 ? (
           <EmptyState
             icon={<ClipboardListIcon />}
-            title="No questions"
-            hint="Every question was removed. Reload the page to restore the saved questions."
+            title="No questions left"
+            hint="Restore the saved questions or discard your unsaved deletions."
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setQuestions(view.assessment?.questions ?? [])}
+              >
+                <RotateCcwIcon className="size-4" aria-hidden />
+                Restore saved questions
+              </Button>
+            }
           />
         ) : (
           <ol className="space-y-4">
@@ -351,102 +619,210 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
                   title={`Question ${index + 1}`}
                   description={question.conceptName}
                   action={
-                    status === "draft" ? (
+                    <div className="flex items-center gap-2">
                       <Button
                         type="button"
-                        variant="destructive"
+                        variant="ghost"
                         size="sm"
-                        onClick={() =>
-                          setQuestions((prev) =>
-                            prev.filter((_, i) => i !== index),
-                          )
-                        }
+                        onClick={() => setPreviewIndex(index)}
                       >
-                        <Trash2Icon aria-hidden />
-                        Delete
+                        <EyeIcon aria-hidden />
+                        Preview
                       </Button>
-                    ) : null
+                      {status === "draft" ? (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          onClick={() =>
+                            setQuestions((prev) =>
+                              prev.filter((_, i) => i !== index),
+                            )
+                          }
+                        >
+                          <Trash2Icon aria-hidden />
+                          Delete
+                        </Button>
+                      ) : null}
+                    </div>
                   }
                 >
                   {status === "draft" ? (
-                    <>
-                      <label
-                        htmlFor={`prompt-${question.id}`}
-                        className="sr-only"
-                      >
-                        Question {index + 1} prompt
-                      </label>
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`prompt-${question.id}`}>Prompt</Label>
                       <Input
                         id={`prompt-${question.id}`}
                         value={question.prompt}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          setQuestions((prev) =>
-                            prev.map((q, i) =>
-                              i === index ? { ...q, prompt: value } : q,
-                            ),
-                          );
-                        }}
+                        onChange={(e) => updatePrompt(index, e.target.value)}
                       />
-                    </>
+                    </div>
                   ) : (
                     <p className="text-foreground text-[15px] font-medium">
                       {question.prompt}
                     </p>
                   )}
-                  <ul className="mt-4 space-y-2">
+
+                  <ul className="mt-4 space-y-2.5">
                     {question.options.map((option, optionIndex) => {
                       const correct = optionIndex === question.correctIndex;
+                      const keyLabel =
+                        OPTION_KEYS[optionIndex] ?? String(optionIndex + 1);
                       return (
                         <li
                           key={`${question.id}-${optionIndex}`}
                           className={cn(
-                            "flex gap-3 rounded-lg border px-3 py-2.5",
+                            "rounded-lg border px-3 py-2.5",
                             correct
                               ? "bg-status-secure border-[#b9e0ca]"
                               : "border-border",
                           )}
                         >
-                          <span
-                            className={cn(
-                              "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold",
-                              correct
-                                ? "bg-status-secure-solid text-white"
-                                : "bg-secondary text-muted-foreground",
-                            )}
-                            aria-hidden
-                          >
-                            {correct ? (
-                              <CheckIcon className="size-3.5" />
+                          <div className="flex items-start gap-3">
+                            {status === "draft" ? (
+                              <button
+                                type="button"
+                                aria-label={`Mark option ${keyLabel} as correct answer`}
+                                aria-pressed={correct}
+                                onClick={() =>
+                                  setCorrectOption(index, optionIndex)
+                                }
+                                title={
+                                  correct
+                                    ? "Correct answer"
+                                    : "Click to mark as correct answer"
+                                }
+                                className={cn(
+                                  "mt-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-xs font-semibold transition-colors",
+                                  correct
+                                    ? "bg-status-secure-solid text-white"
+                                    : "bg-secondary text-muted-foreground hover:bg-brand-soft hover:text-brand-press",
+                                )}
+                              >
+                                {correct ? (
+                                  <CheckIcon className="size-3.5" />
+                                ) : (
+                                  keyLabel
+                                )}
+                              </button>
                             ) : (
-                              (OPTION_KEYS[optionIndex] ?? optionIndex + 1)
+                              <span
+                                className={cn(
+                                  "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold",
+                                  correct
+                                    ? "bg-status-secure-solid text-white"
+                                    : "bg-secondary text-muted-foreground",
+                                )}
+                                aria-hidden
+                              >
+                                {correct ? (
+                                  <CheckIcon className="size-3.5" />
+                                ) : (
+                                  keyLabel
+                                )}
+                              </span>
                             )}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-foreground">
-                              {option.text}
-                              {correct ? (
-                                <span className="text-status-secure-foreground ml-2 text-xs font-medium">
-                                  Correct answer
-                                </span>
-                              ) : null}
-                            </p>
-                            {option.misconception ? (
-                              <p className="text-muted-foreground mt-1 text-[13px]">
-                                <span className="text-foreground font-medium">
-                                  Misconception:
-                                </span>{" "}
-                                {option.misconception}
-                              </p>
-                            ) : null}
-                            {option.explanation ? (
-                              <p className="text-muted-foreground mt-0.5 text-[13px]">
-                                <span className="text-foreground font-medium">
-                                  Students see:
-                                </span>{" "}
-                                {option.explanation}
-                              </p>
-                            ) : null}
+
+                            <div className="min-w-0 flex-1 space-y-2">
+                              {status === "draft" ? (
+                                <div className="space-y-1.5">
+                                  <div className="flex items-center gap-2">
+                                    <Input
+                                      aria-label={`Question ${index + 1} option ${keyLabel}`}
+                                      value={option.text}
+                                      onChange={(e) =>
+                                        updateOptionField(
+                                          index,
+                                          optionIndex,
+                                          "text",
+                                          e.target.value,
+                                        )
+                                      }
+                                      className="bg-card h-8"
+                                    />
+                                    {correct ? (
+                                      <span className="text-status-secure-foreground shrink-0 text-xs font-medium">
+                                        Correct answer
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  {!correct ? (
+                                    <div className="grid gap-2 sm:grid-cols-2">
+                                      <div>
+                                        <Label
+                                          htmlFor={`misc-${question.id}-${optionIndex}`}
+                                          className="text-muted-foreground text-[11px]"
+                                        >
+                                          Misconception tag
+                                        </Label>
+                                        <Input
+                                          id={`misc-${question.id}-${optionIndex}`}
+                                          value={option.misconception ?? ""}
+                                          placeholder="Short label for this wrong idea"
+                                          onChange={(e) =>
+                                            updateOptionField(
+                                              index,
+                                              optionIndex,
+                                              "misconception",
+                                              e.target.value,
+                                            )
+                                          }
+                                          className="bg-card mt-0.5 h-8 text-xs"
+                                        />
+                                      </div>
+                                      <div>
+                                        <Label
+                                          htmlFor={`expl-${question.id}-${optionIndex}`}
+                                          className="text-muted-foreground text-[11px]"
+                                        >
+                                          Students see
+                                        </Label>
+                                        <Input
+                                          id={`expl-${question.id}-${optionIndex}`}
+                                          value={option.explanation ?? ""}
+                                          placeholder="One-line feedback shown if chosen"
+                                          onChange={(e) =>
+                                            updateOptionField(
+                                              index,
+                                              optionIndex,
+                                              "explanation",
+                                              e.target.value,
+                                            )
+                                          }
+                                          className="bg-card mt-0.5 h-8 text-xs"
+                                        />
+                                      </div>
+                                    </div>
+                                  ) : null}
+                                </div>
+                              ) : (
+                                <>
+                                  <p className="text-foreground">
+                                    {option.text}
+                                    {correct ? (
+                                      <span className="text-status-secure-foreground ml-2 text-xs font-medium">
+                                        Correct answer
+                                      </span>
+                                    ) : null}
+                                  </p>
+                                  {option.misconception ? (
+                                    <p className="text-muted-foreground mt-1 text-[13px]">
+                                      <span className="text-foreground font-medium">
+                                        Misconception:
+                                      </span>{" "}
+                                      {option.misconception}
+                                    </p>
+                                  ) : null}
+                                  {option.explanation ? (
+                                    <p className="text-muted-foreground mt-0.5 text-[13px]">
+                                      <span className="text-foreground font-medium">
+                                        Students see:
+                                      </span>{" "}
+                                      {option.explanation}
+                                    </p>
+                                  ) : null}
+                                </>
+                              )}
+                            </div>
                           </div>
                         </li>
                       );
@@ -463,8 +839,22 @@ export function QuizBuilderClient({ view }: { view: QuizBuilderView }) {
             title="Submissions"
             description={
               status === "draft"
-                ? "Starts once the quiz is published"
-                : "Updates when you reload the page"
+                ? "Tracking starts once published"
+                : `${view.submitted.length} of ${rosterSize} submitted`
+            }
+            action={
+              status !== "draft" ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => router.refresh()}
+                >
+                  <RefreshCwIcon className="size-3.5" aria-hidden />
+                  Refresh
+                </Button>
+              ) : null
             }
           >
             <Meter

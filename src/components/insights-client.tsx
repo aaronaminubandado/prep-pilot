@@ -5,12 +5,12 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRightIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
+  HeartHandshakeIcon,
   LightbulbIcon,
+  MailIcon,
   MessageCircleWarningIcon,
+  RefreshCwIcon,
   SearchXIcon,
-  UserXIcon,
   UsersIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import { Avatar } from "@/components/avatar";
 import { BusyLabel } from "@/components/busy-label";
 import { Callout } from "@/components/callout";
 import { EmptyState } from "@/components/empty-state";
+import { ConceptMasteryChart } from "@/components/insights-charts";
 import { ListRow } from "@/components/list-row";
 import { Meter } from "@/components/meter";
 import { MetricCard } from "@/components/metric-card";
@@ -58,15 +59,26 @@ const bandCell: Record<"secure" | "developing" | "gap", string> = {
   gap: "bg-status-gap text-status-gap-foreground",
 };
 
+type GroupExerciseResult = {
+  group: string;
+  recapExercise: string;
+  extendExercise: string;
+};
+
 export function InsightsClient({ view }: { view: InsightsView }) {
   const router = useRouter();
   const [selected, setSelected] = useState<StudentRef | null>(null);
   const [busy, setBusy] = useState(false);
   const [exercisesBusy, setExercisesBusy] = useState(false);
+  const [exercises, setExercises] = useState<GroupExerciseResult | null>(null);
+  const [exerciseConceptIds, setExerciseConceptIds] = useState<string[]>(() =>
+    view.gapGroups[0]
+      ? [view.gapGroups[0].conceptId]
+      : view.concepts.slice(0, 1).map((c) => c.id),
+  );
   const [readinessFilter, setReadinessFilter] =
     useState<ReadinessFilter>("all");
   const [bandFilter, setBandFilter] = useState<BandFilter>("all");
-  const [showSecondary, setShowSecondary] = useState(false);
 
   async function generateRecommendations() {
     setBusy(true);
@@ -89,6 +101,14 @@ export function InsightsClient({ view }: { view: InsightsView }) {
   }
 
   async function generateExercises() {
+    const ids =
+      exerciseConceptIds.length > 0
+        ? exerciseConceptIds
+        : view.concepts.slice(0, 1).map((c) => c.id);
+    if (ids.length === 0) {
+      toast.error("No prerequisite concepts found to build an exercise");
+      return;
+    }
     setExercisesBusy(true);
     try {
       const res = await fetch(`/api/lessons/${view.lesson.id}/exercises`, {
@@ -96,18 +116,24 @@ export function InsightsClient({ view }: { view: InsightsView }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           group: "Needs support",
-          conceptIds: view.concepts.map((c) => c.id).slice(0, 1),
+          conceptIds: ids,
         }),
       });
-      const json = (await res.json()) as {
-        recapExercise?: string;
+      const json = (await res.json()) as Partial<GroupExerciseResult> & {
         error?: string;
       };
       if (!res.ok) {
         toast.error(json.error ?? "Could not generate exercises");
         return;
       }
-      toast.message(json.recapExercise ?? "Exercises ready");
+      if (json.recapExercise && json.extendExercise) {
+        setExercises({
+          group: json.group ?? "Needs support",
+          recapExercise: json.recapExercise,
+          extendExercise: json.extendExercise,
+        });
+        toast.success("Group exercises ready");
+      }
     } finally {
       setExercisesBusy(false);
     }
@@ -117,8 +143,50 @@ export function InsightsClient({ view }: { view: InsightsView }) {
     view.recommendations &&
     view.participation.answered > view.recommendations.basedOnResponses;
 
+  const needsSupportCount = useMemo(
+    () =>
+      view.readinessGroups.find((g) => g.group === "needs_support")?.students
+        .length ?? 0,
+    [view.readinessGroups],
+  );
+
+  const riskSortedStudents = useMemo(() => {
+    const statsByStudent = new Map<
+      string,
+      { gaps: number; developing: number; correct: number; total: number }
+    >();
+    for (const cell of view.mastery) {
+      const entry = statsByStudent.get(cell.studentId) ?? {
+        gaps: 0,
+        developing: 0,
+        correct: 0,
+        total: 0,
+      };
+      if (cell.band === "gap") entry.gaps += 1;
+      else if (cell.band === "developing") entry.developing += 1;
+      entry.correct += cell.correct;
+      entry.total += cell.total;
+      statsByStudent.set(cell.studentId, entry);
+    }
+
+    return [...view.students].sort((a, b) => {
+      const sa = statsByStudent.get(a.id);
+      const sb = statsByStudent.get(b.id);
+      const aGaps = sa?.gaps ?? 0;
+      const bGaps = sb?.gaps ?? 0;
+      if (bGaps !== aGaps) return bGaps - aGaps;
+      const aDev = sa?.developing ?? 0;
+      const bDev = sb?.developing ?? 0;
+      if (bDev !== aDev) return bDev - aDev;
+      const aRate = sa && sa.total > 0 ? sa.correct / sa.total : 1;
+      const bRate = sb && sb.total > 0 ? sb.correct / sb.total : 1;
+      if (aRate !== bRate) return aRate - bRate;
+      return a.name.localeCompare(b.name);
+    });
+  }, [view.mastery, view.students]);
+
   const filteredStudents = useMemo(() => {
-    let list = view.students;
+    let list = riskSortedStudents;
     if (readinessFilter !== "all") {
       const group = view.readinessGroups.find(
         (g) => g.group === readinessFilter,
@@ -137,9 +205,9 @@ export function InsightsClient({ view }: { view: InsightsView }) {
   }, [
     bandFilter,
     readinessFilter,
+    riskSortedStudents,
     view.mastery,
     view.readinessGroups,
-    view.students,
   ]);
 
   const filtered = readinessFilter !== "all" || bandFilter !== "all";
@@ -154,6 +222,15 @@ export function InsightsClient({ view }: { view: InsightsView }) {
   const selectedCheckIn = selected
     ? view.checkIns.find((c) => c.student.id === selected.id)
     : undefined;
+  const selectedWrongAnswers = useMemo(
+    () =>
+      selected
+        ? (view.studentWrongAnswers ?? []).filter(
+            (item) => item.studentId === selected.id,
+          )
+        : [],
+    [selected, view.studentWrongAnswers],
+  );
 
   const recommendationsLabel = view.recommendations
     ? stale
@@ -165,9 +242,17 @@ export function InsightsClient({ view }: { view: InsightsView }) {
     <>
       <SectionHeader
         title="Classroom insights"
-        description="What the class knows before you teach. Every band is shown with the counts behind it."
+        description="Where the class stands before you teach, based on live pre-quiz responses."
         actions={
           <>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.refresh()}
+            >
+              <RefreshCwIcon className="size-4" aria-hidden />
+              Refresh
+            </Button>
             <Link
               href={`/lessons/${view.lesson.id}/quiz/post`}
               className="btn-secondary"
@@ -200,19 +285,19 @@ export function InsightsClient({ view }: { view: InsightsView }) {
           tone="info"
         />
         <MetricCard
-          label="Not submitted"
-          value={view.participation.missing.length}
-          total={view.participation.rosterSize}
-          caption="have not answered yet"
-          icon={<UserXIcon />}
-          tone="low"
+          label="Needs support"
+          value={needsSupportCount}
+          total={view.students.length}
+          caption="below 50% on prerequisites"
+          icon={<HeartHandshakeIcon />}
+          tone="gap"
         />
         <MetricCard
           label="Check-ins"
           value={view.checkIns.length}
           caption="students to speak to first"
           icon={<MessageCircleWarningIcon />}
-          tone="gap"
+          tone="developing"
         />
         <MetricCard
           label="Misconceptions"
@@ -225,11 +310,11 @@ export function InsightsClient({ view }: { view: InsightsView }) {
 
       <Panel
         id="recommendations"
-        title="Recommendations"
+        title="Teaching recommendations"
         description={
           view.recommendations
             ? `Based on ${view.recommendations.basedOnResponses} of ${view.participation.answered} responses`
-            : "Suggestions for restructuring the material, each with its evidence"
+            : "Suggestions for restructuring the lesson, backed by class evidence"
         }
       >
         {view.recommendations ? (
@@ -273,7 +358,7 @@ export function InsightsClient({ view }: { view: InsightsView }) {
           <EmptyState
             icon={<LightbulbIcon />}
             title="No recommendations yet"
-            hint="Generate recommendations after enough students have answered."
+            hint="Generate recommendations once students have submitted the pre-quiz."
             action={
               <Button
                 type="button"
@@ -294,36 +379,16 @@ export function InsightsClient({ view }: { view: InsightsView }) {
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Panel
-          title="Check-ins"
-          description="Speak to these students first"
-          flush={view.checkIns.length > 0}
+          title="Prerequisite mastery"
+          description="How the class scored on each tested prerequisite"
         >
-          {view.checkIns.length === 0 ? (
+          {view.conceptStats.length === 0 ? (
             <EmptyState
-              title="No check-ins"
-              hint="Students with gaps in two or more prerequisites, or who have not answered, appear here."
+              title="No concept scores yet"
+              hint="Prerequisite mastery appears once students answer the pre-quiz."
             />
           ) : (
-            <ul className="divide-border max-h-96 divide-y overflow-auto">
-              {view.checkIns.map((item) => (
-                <li key={`${item.student.id}-${item.reason}`}>
-                  <ListRow
-                    onClick={() => setSelected(item.student)}
-                    leading={<Avatar name={item.student.name} />}
-                  >
-                    <p className="text-foreground font-medium">
-                      {item.student.name}
-                    </p>
-                    <p className="text-muted-foreground text-[13px] first-letter:uppercase">
-                      {humanize(item.reason)}
-                      {item.conceptNames.length > 0
-                        ? `: ${item.conceptNames.join(", ")}`
-                        : ""}
-                    </p>
-                  </ListRow>
-                </li>
-              ))}
-            </ul>
+            <ConceptMasteryChart stats={view.conceptStats} />
           )}
         </Panel>
 
@@ -368,9 +433,84 @@ export function InsightsClient({ view }: { view: InsightsView }) {
         </Panel>
       </div>
 
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Panel
+          title="Check-ins"
+          description={
+            view.participation.missing.length > 0
+              ? `Speak to these students first, including ${view.participation.missing.length} not yet submitted`
+              : "Speak to these students first"
+          }
+          flush={view.checkIns.length > 0}
+        >
+          {view.checkIns.length === 0 ? (
+            <EmptyState
+              title="No check-ins"
+              hint="Students with gaps in two or more prerequisites, or who have not answered, appear here."
+            />
+          ) : (
+            <ul className="divide-border max-h-96 divide-y overflow-auto">
+              {view.checkIns.map((item) => (
+                <li key={`${item.student.id}-${item.reason}`}>
+                  <ListRow
+                    onClick={() => setSelected(item.student)}
+                    leading={<Avatar name={item.student.name} />}
+                  >
+                    <p className="text-foreground font-medium">
+                      {item.student.name}
+                    </p>
+                    <p className="text-muted-foreground text-[13px] first-letter:uppercase">
+                      {humanize(item.reason)}
+                      {item.conceptNames.length > 0
+                        ? `: ${item.conceptNames.join(", ")}`
+                        : ""}
+                    </p>
+                  </ListRow>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel
+          title="Predicted difficulty"
+          description="Objectives ranked by material risk and class prerequisite gaps"
+          flush={view.predicted.length > 0}
+        >
+          {view.predicted.length === 0 ? (
+            <EmptyState title="No predictions yet" />
+          ) : (
+            <ul className="divide-border divide-y">
+              {view.predicted.map((item) => (
+                <li key={item.conceptId}>
+                  <ListRow
+                    trailing={
+                      <StatusChip
+                        label={item.bucket}
+                        count={`score ${item.score.toFixed(2)}`}
+                        tone={difficultyTone(item.bucket)}
+                      />
+                    }
+                  >
+                    <p className="text-foreground font-medium">
+                      {item.conceptName}
+                    </p>
+                    {item.sections.length > 0 ? (
+                      <p className="text-muted-foreground text-[13px]">
+                        Taught in {item.sections.map((s) => s.title).join(", ")}
+                      </p>
+                    ) : null}
+                  </ListRow>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+
       <Panel
         title="Mastery heatmap"
-        description={`${filteredStudents.length} of ${view.students.length} students shown. Cells are correct answers out of questions asked.`}
+        description={`${filteredStudents.length} of ${view.students.length} students shown, sorted by most gaps first. Click a student for details.`}
         flush
       >
         <div className="border-border flex flex-wrap items-center gap-2 border-b px-4 py-3 sm:px-5">
@@ -387,12 +527,15 @@ export function InsightsClient({ view }: { view: InsightsView }) {
             <button
               key={group.group}
               type="button"
-              className="filter-pill first-letter:uppercase"
+              className="filter-pill"
               data-selected={readinessFilter === group.group}
               aria-pressed={readinessFilter === group.group}
               onClick={() => setReadinessFilter(group.group)}
             >
-              {humanize(group.group)} · {group.students.length}
+              <span className="inline-block first-letter:uppercase">
+                {humanize(group.group)}
+              </span>
+              <span>· {group.students.length}</span>
             </button>
           ))}
           <span
@@ -588,109 +731,100 @@ export function InsightsClient({ view }: { view: InsightsView }) {
         </Panel>
       </div>
 
-      <div className="flex justify-center">
-        <Button
-          type="button"
-          variant="outline"
-          aria-expanded={showSecondary}
-          onClick={() => setShowSecondary((v) => !v)}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Panel
+          title="Not yet learned"
+          description={`"I don't know" answers, reported separately from misconceptions`}
         >
-          {showSecondary ? (
-            <ChevronUpIcon aria-hidden />
+          {view.notYetLearned.length === 0 ? (
+            <EmptyState title={`No "I don't know" answers`} />
           ) : (
-            <ChevronDownIcon aria-hidden />
+            <ul className="space-y-5">
+              {view.notYetLearned.map((item) => (
+                <li key={item.conceptId}>
+                  <Meter
+                    label={item.conceptName}
+                    value={item.count}
+                    total={item.answered}
+                    unit="answers"
+                    tone="low"
+                  />
+                </li>
+              ))}
+            </ul>
           )}
-          {showSecondary ? "Hide more detail" : "Show more detail"}
-        </Button>
-      </div>
+        </Panel>
 
-      {showSecondary ? (
-        <>
-          <Panel
-            title="Predicted difficulty"
-            description="Objectives ranked for this class, with the sections that teach them"
-            flush={view.predicted.length > 0}
+        <Panel
+          title="Group exercises"
+          description="Generate a warm-up recap and an extension prompt for your class groups"
+        >
+          {view.concepts.length > 0 ? (
+            <div className="mb-3 flex flex-wrap gap-1.5">
+              {view.concepts.map((concept) => {
+                const active = exerciseConceptIds.includes(concept.id);
+                return (
+                  <button
+                    key={concept.id}
+                    type="button"
+                    className="filter-pill"
+                    data-selected={active}
+                    aria-pressed={active}
+                    onClick={() => {
+                      setExerciseConceptIds((prev) =>
+                        prev.includes(concept.id)
+                          ? prev.filter((id) => id !== concept.id)
+                          : [...prev, concept.id],
+                      );
+                    }}
+                  >
+                    {concept.name}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          <Button
+            type="button"
+            variant="outline"
+            disabled={exercisesBusy || view.concepts.length === 0}
+            onClick={generateExercises}
           >
-            {view.predicted.length === 0 ? (
-              <EmptyState title="No predictions yet" />
-            ) : (
-              <ul className="divide-border divide-y">
-                {view.predicted.map((item) => (
-                  <li key={item.conceptId}>
-                    <ListRow
-                      trailing={
-                        <StatusChip
-                          label={item.bucket}
-                          count={`score ${item.score.toFixed(2)}`}
-                          tone={difficultyTone(item.bucket)}
-                        />
-                      }
-                    >
-                      <p className="text-foreground font-medium">
-                        {item.conceptName}
-                      </p>
-                      {item.sections.length > 0 ? (
-                        <p className="text-muted-foreground text-[13px]">
-                          Taught in{" "}
-                          {item.sections.map((s) => s.title).join(", ")}
-                        </p>
-                      ) : null}
-                    </ListRow>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
+            <BusyLabel
+              busy={exercisesBusy}
+              idle={
+                exercises
+                  ? "Regenerate group exercises"
+                  : "Generate group exercises"
+              }
+              busyText="Generating…"
+            />
+          </Button>
 
-          <div className="grid items-start gap-6 lg:grid-cols-2">
-            <Panel
-              title="Not yet learned"
-              description={`"I don't know" answers, reported apart from misconceptions`}
-            >
-              {view.notYetLearned.length === 0 ? (
-                <EmptyState title={`No "I don't know" answers`} />
-              ) : (
-                <ul className="space-y-5">
-                  {view.notYetLearned.map((item) => (
-                    <li key={item.conceptId}>
-                      <Meter
-                        label={item.conceptName}
-                        value={item.count}
-                        total={item.answered}
-                        unit="answers"
-                        tone="low"
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-
-            <Panel
-              title="Group exercises"
-              description="A recap for the Needs support group on the first concept"
-            >
-              <p className="text-muted-foreground text-[13px]">
-                Generates a starter recap exercise and shows it as a
-                notification.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                className="mt-3"
-                disabled={exercisesBusy}
-                onClick={generateExercises}
-              >
-                <BusyLabel
-                  busy={exercisesBusy}
-                  idle="Generate group exercises"
-                  busyText="Generating…"
-                />
-              </Button>
-            </Panel>
-          </div>
-        </>
-      ) : null}
+          {exercises ? (
+            <div className="mt-4 space-y-3">
+              <div className="border-border bg-sunken rounded-lg border p-3.5">
+                <p className="eyebrow">Recap · Needs support</p>
+                <p className="text-foreground mt-1 text-sm">
+                  {exercises.recapExercise}
+                </p>
+              </div>
+              <div className="border-border bg-sunken rounded-lg border p-3.5">
+                <p className="eyebrow">Extension · Ready to extend</p>
+                <p className="text-foreground mt-1 text-sm">
+                  {exercises.extendExercise}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-muted-foreground mt-3 text-[13px]">
+              Select one or more prerequisite concepts above to tailor the
+              exercises.
+            </p>
+          )}
+        </Panel>
+      </div>
 
       <Sheet
         open={!!selected}
@@ -698,7 +832,7 @@ export function InsightsClient({ view }: { view: InsightsView }) {
           if (!open) setSelected(null);
         }}
       >
-        <SheetContent>
+        <SheetContent className="overflow-y-auto">
           <SheetHeader>
             <div className="flex items-center gap-3">
               {selected ? <Avatar name={selected.name} size="lg" /> : null}
@@ -707,6 +841,15 @@ export function InsightsClient({ view }: { view: InsightsView }) {
                 <SheetDescription className="font-mono text-[13px]">
                   {selected?.studentCode}
                 </SheetDescription>
+                {selected?.email ? (
+                  <a
+                    href={`mailto:${selected.email}`}
+                    className="text-link mt-1 inline-flex items-center gap-1.5 text-xs"
+                  >
+                    <MailIcon className="size-3.5" aria-hidden />
+                    {selected.email}
+                  </a>
+                ) : null}
               </div>
             </div>
           </SheetHeader>
@@ -764,6 +907,47 @@ export function InsightsClient({ view }: { view: InsightsView }) {
                   </ul>
                 )}
               </div>
+
+              {selectedCells.length > 0 ? (
+                <div>
+                  <p className="eyebrow mb-2">
+                    Missed questions &amp; misconceptions
+                  </p>
+                  {selectedWrongAnswers.length === 0 ? (
+                    <p className="text-muted-foreground text-[13px]">
+                      {selectedCells.every((c) => c.band === "secure")
+                        ? "Answered all pre-quiz questions correctly."
+                        : "Specific missed question details will appear as answers are recorded."}
+                    </p>
+                  ) : (
+                    <ul className="space-y-3">
+                      {selectedWrongAnswers.map((item, idx) => (
+                        <li
+                          key={`${item.conceptName}-${idx}`}
+                          className="border-border bg-sunken rounded-lg border p-3 text-[13px]"
+                        >
+                          <p className="text-muted-foreground text-xs font-medium">
+                            {item.conceptName}
+                          </p>
+                          <p className="text-foreground mt-1 font-medium">
+                            {item.questionPrompt}
+                          </p>
+                          <p className="text-muted-foreground mt-1.5">
+                            {item.selectedText === null
+                              ? "Answered: I don't know"
+                              : `Chose: ${item.selectedText}`}
+                          </p>
+                          {item.misconception ? (
+                            <p className="text-status-gap-foreground mt-1 font-medium">
+                              Misconception: {item.misconception}
+                            </p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : null}
             </div>
           ) : null}
         </SheetContent>

@@ -4,8 +4,8 @@
   "items": [
     {
       "conceptName": "Nested loops",
-      "remember": "Before we start \"Introduction to Sorting Algorithms\", revisit Nested loops. Several students still had a gap after the pre-quiz.",
-      "tryThis": "Trace a 3-by-3 nested loop on paper and count the inner-body runs."
+      "remember": "Before we start \"Introduction to Sorting Algorithms\", take two minutes to revisit Nested loops from \"Variables and loops\" so the new sorting traces click right away.",
+      "tryThis": "Trace a 3-by-3 nested loop on paper and count how many times the inner body runs."
     }
   ]
 }

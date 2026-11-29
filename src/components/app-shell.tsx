@@ -28,13 +28,13 @@ export function AppShell({
       </a>
 
       {student ? (
-        <header className="border-border bg-card border-b">
+        <header className="border-border bg-card border-b print:hidden">
           <div className="container-app flex h-14 items-center">
             <PrepPilotWordmark />
           </div>
         </header>
       ) : (
-        <header className="topbar">
+        <header className="topbar print:hidden">
           <div className="container-app flex h-14 items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-5">
               <Link
@@ -56,7 +56,7 @@ export function AppShell({
       )}
 
       {header ? (
-        <div className="border-border bg-card border-b">
+        <div className="border-border bg-card border-b print:hidden">
           <div className="container-app pt-5 sm:pt-6">{header}</div>
         </div>
       ) : null}

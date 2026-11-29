@@ -25,6 +25,7 @@ export function buildQuizEvidence(
     id: s.id,
     studentCode: s.studentCode,
     name: s.name,
+    email: s.email,
   }));
 
   const conceptMap = new Map<

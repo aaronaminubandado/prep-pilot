@@ -36,6 +36,14 @@ export async function PATCH(
     return jsonError("Questions can only be edited while draft", 400);
   }
 
+  if (parsed.data.status === "open") {
+    const questionCount =
+      parsed.data.questions?.length ?? assessment.questions.length;
+    if (questionCount === 0) {
+      return jsonError("Cannot publish a quiz with no questions", 400);
+    }
+  }
+
   if (parsed.data.questions) {
     const existingIds = new Set(assessment.questions.map((q) => q.id));
     const missing = parsed.data.questions.filter((q) => !existingIds.has(q.id));

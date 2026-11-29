@@ -99,6 +99,7 @@ export const StudentRef = z.object({
   /** The ID the student types to open a quiz. Unique within a course. */
   studentCode: z.string().min(1),
   name: z.string().min(1),
+  email: z.email().optional(),
 });
 export type StudentRef = z.infer<typeof StudentRef>;
 
@@ -614,6 +615,15 @@ export const CachedNextLessonNotes = z.object({
 });
 export type CachedNextLessonNotes = z.infer<typeof CachedNextLessonNotes>;
 
+export const StudentWrongAnswer = z.object({
+  studentId: Id,
+  conceptName: z.string(),
+  questionPrompt: z.string(),
+  selectedText: z.string().nullable(),
+  misconception: z.string().nullable(),
+});
+export type StudentWrongAnswer = z.infer<typeof StudentWrongAnswer>;
+
 /**
  * Screen 6. getInsightsView(lessonId)
  * Before anyone has answered, participation.answered is 0 and the lists are empty.
@@ -634,6 +644,8 @@ export const InsightsView = z.object({
   predicted: z.array(PredictedDifficulty),
   misconceptions: z.array(Misconception),
   notYetLearned: z.array(NotYetLearned),
+  /** Per-student missed questions and misconceptions for the profile drawer. */
+  studentWrongAnswers: z.array(StudentWrongAnswer).optional(),
   /** null until the teacher clicks "Generate recommendations". */
   recommendations: CachedRecommendations.nullable(),
 });

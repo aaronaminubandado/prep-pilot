@@ -27,6 +27,7 @@ import {
   LessonBriefView,
   QuizBuilderView,
   ResultsView,
+  ReviewGuide,
   StudentHandout,
   StudentQuizView,
   type AnalysisView as AnalysisViewType,
@@ -106,6 +107,7 @@ export async function getAnalysisView(
       course: true,
       assessments: true,
       concepts: true,
+      insights: { where: { phase: "bridge" } },
       sections: {
         orderBy: { order: "asc" },
         include: {
@@ -118,6 +120,95 @@ export async function getAnalysisView(
   if (!lesson) throw new Error("Lesson not found");
 
   const pre = lesson.assessments.find((a) => a.kind === "pre");
+
+  let reviewGuide: AnalysisViewType["reviewGuide"] = null;
+  const cachedBridge = lesson.insights[0];
+  if (cachedBridge) {
+    const parsedBridge = ReviewGuide.safeParse(cachedBridge.payload);
+    if (parsedBridge.success) {
+      reviewGuide = parsedBridge.data;
+    }
+  }
+
+  if (!reviewGuide) {
+    const previousLesson = await prisma.lesson.findFirst({
+      where: { courseId: lesson.courseId, order: { lt: lesson.order } },
+      orderBy: { order: "desc" },
+      include: {
+        insights: { where: { phase: "post" } },
+        assessments: {
+          where: { kind: "post" },
+          include: {
+            questions: { include: { concept: true, responses: true } },
+            lesson: { include: { course: { include: { students: true } } } },
+          },
+        },
+      },
+    });
+    const prevPost = previousLesson?.assessments[0];
+    if (previousLesson && prevPost) {
+      const prevEvidence = buildQuizEvidence(prevPost);
+      const answeredCount = computeParticipation(prevEvidence).answered;
+      if (answeredCount > 0) {
+        const weakStats = computeConceptStats(prevEvidence)
+          .filter((s) => s.gap > 0)
+          .sort((a, b) => b.gapRate - a.gapRate)
+          .slice(0, 3)
+          .map((s) => ({
+            conceptName: s.conceptName,
+            gapCount: s.gap,
+            answered: s.answered,
+          }));
+        const postPayload = previousLesson.insights[0]?.payload as
+          { notes?: { conceptName: string; change: string }[] } | undefined;
+        const generated = await generateReviewGuide(
+          previousLesson.title,
+          {
+            concepts: lesson.concepts.map((c) => ({
+              name: c.name,
+              kind: c.kind,
+            })),
+            sections: lesson.sections.map((s) => ({
+              title: s.title,
+              text: s.text.length > 0 ? s.text : s.title,
+              teaches: s.concepts
+                .filter((sc) => sc.concept.kind === "objective")
+                .map((sc) => sc.concept.name),
+              reliesOn: s.concepts
+                .filter((sc) => sc.concept.kind === "prerequisite")
+                .map((sc) => sc.concept.name),
+              findings: s.findings.map((f) => ({
+                type: f.type,
+                severity: f.severity as 1 | 2 | 3,
+                explanation: f.explanation,
+                suggestion: f.suggestion,
+              })),
+            })),
+          },
+          weakStats,
+          postPayload?.notes ?? [],
+        );
+        const parsedGuide = ReviewGuide.safeParse(generated);
+        if (parsedGuide.success) {
+          reviewGuide = parsedGuide.data;
+          await prisma.insight.upsert({
+            where: { lessonId_phase: { lessonId, phase: "bridge" } },
+            create: {
+              lessonId,
+              phase: "bridge",
+              payload: reviewGuide,
+              responseCount: answeredCount,
+            },
+            update: {
+              payload: reviewGuide,
+              responseCount: answeredCount,
+            },
+          });
+        }
+      }
+    }
+  }
+
   return AnalysisView.parse({
     lesson: {
       id: lesson.id,
@@ -165,7 +256,7 @@ export async function getAnalysisView(
       kind: c.kind,
     })),
     preQuizId: pre?.id ?? null,
-    reviewGuide: null,
+    reviewGuide,
   });
 }
 
@@ -346,6 +437,26 @@ export async function getInsightsView(
       }
     | undefined;
 
+  const studentWrongAnswers = pre.questions.flatMap((q) => {
+    const options = q.options as QuestionOption[];
+    return q.responses
+      .filter((r) => !r.correct)
+      .map((r) => {
+        const chosen =
+          r.selectedIndex === null ? null : (options[r.selectedIndex] ?? null);
+        return {
+          studentId: r.studentId,
+          conceptName: q.concept.name,
+          questionPrompt: q.prompt,
+          selectedText: chosen?.text ?? null,
+          misconception:
+            r.selectedIndex === null
+              ? "Not yet learned (I don't know)"
+              : (chosen?.misconception ?? null),
+        };
+      });
+  });
+
   return InsightsView.parse({
     lesson: {
       id: lesson.id,
@@ -372,6 +483,7 @@ export async function getInsightsView(
     ),
     misconceptions: computeMisconceptions(evidence),
     notYetLearned: computeNotYetLearned(evidence),
+    studentWrongAnswers,
     recommendations:
       cached && payload?.recommendations
         ? {
@@ -611,9 +723,19 @@ export async function getStudentHandout(
       course: { include: { lessons: { orderBy: { order: "asc" } } } },
       concepts: true,
       sections: { orderBy: { order: "asc" } },
+      insights: { where: { phase: "bridge" } },
     },
   });
   if (!lesson) throw new Error("Lesson not found");
+
+  const cachedBridge = lesson.insights[0]
+    ? ReviewGuide.safeParse(lesson.insights[0].payload)
+    : null;
+  if (cachedBridge?.success) {
+    return StudentHandout.parse(
+      generateStudentHandout(cachedBridge.data, lesson.title),
+    );
+  }
 
   const previous = lesson.course.lessons
     .filter((l) => l.order < lesson.order)

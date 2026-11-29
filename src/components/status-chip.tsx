@@ -26,6 +26,18 @@ export function humanize(value: string): string {
   return value.replaceAll("_", " ");
 }
 
+const LESSON_STATUS_LABELS: Record<LessonStatus, string> = {
+  analysed: "Analysed",
+  pre_quiz_open: "Pre-quiz open",
+  ready_to_teach: "Ready to teach",
+  post_quiz_open: "Post-quiz open",
+  complete: "Complete",
+};
+
+export function formatLessonStatus(status: LessonStatus): string {
+  return LESSON_STATUS_LABELS[status];
+}
+
 /** A band or status, always shown with the count it rests on. */
 export function StatusChip({
   label,
@@ -98,17 +110,18 @@ export function lessonStatusTone(status: LessonStatus): Tone {
   return "low";
 }
 
-/** Where the lesson is in the four-step flow, for the chip's count. */
+/** Where the lesson is in the five-step flow, for the chip's count. */
 export function lessonStatusStage(status: LessonStatus): string {
   switch (status) {
     case "pre_quiz_open":
-      return "step 2 of 4";
+      return "step 2 of 5";
     case "ready_to_teach":
+      return "step 3 of 5";
     case "post_quiz_open":
-      return "step 3 of 4";
+      return "step 4 of 5";
     case "complete":
-      return "step 4 of 4";
+      return "step 5 of 5";
     default:
-      return "step 1 of 4";
+      return "step 1 of 5";
   }
 }

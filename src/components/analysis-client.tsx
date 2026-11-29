@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
+  ArrowRightIcon,
   CheckIcon,
+  CopyIcon,
   FileSearchIcon,
   FileTextIcon,
   ListChecksIcon,
@@ -39,9 +41,27 @@ const toneText: Record<Tone, string> = {
   info: "text-status-info-foreground",
 };
 
+function pickInitialSectionId(sections: AnalysisView["sections"]): string {
+  if (sections.length === 0) return "";
+  const sorted = [...sections].sort((a, b) => {
+    if (b.risk !== a.risk) return b.risk - a.risk;
+    const aOpen = a.findings.filter(
+      (f) => f.teacherStatus !== "dismissed",
+    ).length;
+    const bOpen = b.findings.filter(
+      (f) => f.teacherStatus !== "dismissed",
+    ).length;
+    if (bOpen !== aOpen) return bOpen - aOpen;
+    return a.order - b.order;
+  });
+  return sorted[0]?.id ?? sections[0]?.id ?? "";
+}
+
 export function AnalysisClient({ view }: { view: AnalysisView }) {
   const router = useRouter();
-  const [selectedId, setSelectedId] = useState(view.sections[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState(() =>
+    pickInitialSectionId(view.sections),
+  );
   const [sections, setSections] = useState(view.sections);
   const [ticked, setTicked] = useState(
     () =>
@@ -51,10 +71,15 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
   );
   const [busy, setBusy] = useState(false);
   const [draftBusy, setDraftBusy] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const selected = useMemo(
     () => sections.find((s) => s.id === selectedId) ?? sections[0],
     [sections, selectedId],
+  );
+  const conceptById = useMemo(
+    () => new Map(view.concepts.map((c) => [c.id, c])),
+    [view.concepts],
   );
 
   async function updateFinding(
@@ -72,13 +97,29 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
       return;
     }
     setSections((prev) =>
-      prev.map((section) => ({
-        ...section,
-        findings: section.findings.map((f) =>
+      prev.map((section) => {
+        const nextFindings = section.findings.map((f) =>
           f.id === findingId ? { ...f, teacherStatus } : f,
-        ),
-      })),
+        );
+        const nextRisk = nextFindings
+          .filter((f) => f.teacherStatus !== "dismissed")
+          .reduce((max, f) => Math.max(max, f.severity), 0);
+        return {
+          ...section,
+          risk: nextRisk,
+          findings: nextFindings,
+        };
+      }),
     );
+  }
+
+  function copyDraft(findingId: string, draft: string) {
+    void navigator.clipboard.writeText(draft);
+    setCopiedId(findingId);
+    toast.success("Draft copied");
+    setTimeout(() => {
+      setCopiedId((current) => (current === findingId ? null : current));
+    }, 2000);
   }
 
   async function draftFinding(findingId: string) {
@@ -143,6 +184,16 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
   const prerequisites = view.concepts.filter((c) => c.kind === "prerequisite");
   const openFindings =
     selected?.findings.filter((f) => f.teacherStatus !== "dismissed") ?? [];
+  const taughtConcepts =
+    selected?.teaches
+      .map((id) => conceptById.get(id))
+      .filter((c): c is NonNullable<typeof c> => Boolean(c)) ?? [];
+  const reliedConcepts =
+    selected?.reliesOn
+      .map((id) => conceptById.get(id))
+      .filter((c): c is NonNullable<typeof c> => Boolean(c)) ?? [];
+  const preQuizLocked =
+    view.preQuizId !== null && view.lesson.status !== "analysed";
 
   return (
     <>
@@ -189,22 +240,39 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
                         data-selected={isSelected ? "true" : undefined}
                         className="list-row !items-start sm:!px-4"
                       >
-                        <span className="text-muted-foreground w-4 shrink-0 pt-0.5 text-xs tabular-nums">
+                        <span
+                          className={cn(
+                            "mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums transition-colors",
+                            isSelected
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-secondary text-muted-foreground",
+                          )}
+                        >
                           {index + 1}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="text-foreground block font-medium">
                             {section.title}
                           </span>
-                          <StatusChip
-                            className="mt-1.5"
-                            label={`Risk ${section.risk} of 3`}
-                            count={`${open} open`}
-                            tone={severityTone(
-                              (section.risk === 0 ? 1 : section.risk) as
-                                1 | 2 | 3,
-                            )}
-                          />
+                          {section.risk === 0 ? (
+                            <StatusChip
+                              className="mt-1.5"
+                              label={
+                                section.findings.length > 0
+                                  ? "All dismissed"
+                                  : "No findings"
+                              }
+                              count="0 open"
+                              tone="low"
+                            />
+                          ) : (
+                            <StatusChip
+                              className="mt-1.5"
+                              label={`Risk ${section.risk} of 3`}
+                              count={`${open} open`}
+                              tone={severityTone(section.risk as 1 | 2 | 3)}
+                            />
+                          )}
                         </span>
                       </button>
                     </li>
@@ -224,6 +292,42 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
                 : undefined
             }
           >
+            {selected &&
+            (taughtConcepts.length > 0 || reliedConcepts.length > 0) ? (
+              <div className="border-border bg-sunken mb-4 flex flex-wrap gap-x-5 gap-y-2 rounded-lg border px-3.5 py-2.5 text-xs">
+                {taughtConcepts.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-muted-foreground font-medium">
+                      Teaches:
+                    </span>
+                    {taughtConcepts.map((c) => (
+                      <span
+                        key={c.id}
+                        className="bg-brand-soft text-brand-press rounded-md px-2 py-0.5 font-medium"
+                      >
+                        {c.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                {reliedConcepts.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-muted-foreground font-medium">
+                      Relies on:
+                    </span>
+                    {reliedConcepts.map((c) => (
+                      <span
+                        key={c.id}
+                        className="bg-card border-border text-foreground rounded-md border px-2 py-0.5 font-medium"
+                      >
+                        {c.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
             {!selected || selected.findings.length === 0 ? (
               <EmptyState
                 icon={<CheckIcon />}
@@ -276,7 +380,25 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
                         </div>
                         {finding.draft ? (
                           <div className="mt-3">
-                            <p className="eyebrow">Draft</p>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="eyebrow">Draft</p>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 px-2 text-xs"
+                                onClick={() =>
+                                  copyDraft(finding.id, finding.draft!)
+                                }
+                              >
+                                {copiedId === finding.id ? (
+                                  <CheckIcon className="size-3.5" aria-hidden />
+                                ) : (
+                                  <CopyIcon className="size-3.5" aria-hidden />
+                                )}
+                                {copiedId === finding.id ? "Copied" : "Copy"}
+                              </Button>
+                            </div>
                             <pre className="border-border bg-sunken text-foreground mt-1 rounded-lg border p-3 font-sans text-sm whitespace-pre-wrap">
                               {finding.draft}
                             </pre>
@@ -380,31 +502,53 @@ export function AnalysisClient({ view }: { view: AnalysisView }) {
                 ))}
               </ul>
             )}
-            <Button
-              type="button"
-              className="w-full"
-              disabled={busy || ticked.size === 0}
-              onClick={generatePreQuiz}
-            >
-              <BusyLabel
-                busy={busy}
-                idle="Generate pre-quiz"
-                busyText="Generating…"
-              />
-            </Button>
-            {prerequisites.length > 0 && ticked.size === 0 ? (
-              <p className="field-hint mt-2">
-                Tick at least one prerequisite to generate the quiz.
-              </p>
-            ) : null}
-            {view.preQuizId ? (
-              <Link
-                href={`/lessons/${view.lesson.id}/quiz/pre`}
-                className="btn-secondary mt-2 w-full"
-              >
-                Open current pre-quiz
-              </Link>
-            ) : null}
+            {preQuizLocked ? (
+              <>
+                <Link
+                  href={`/lessons/${view.lesson.id}/quiz/pre`}
+                  className="btn-primary w-full"
+                >
+                  Open pre-quiz
+                  <ArrowRightIcon className="size-4" aria-hidden />
+                </Link>
+                <p className="field-hint mt-2">
+                  The pre-quiz has already been published. Open it to share the
+                  link or track submissions.
+                </p>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  className="w-full"
+                  disabled={busy || ticked.size === 0}
+                  onClick={generatePreQuiz}
+                >
+                  <BusyLabel
+                    busy={busy}
+                    idle={
+                      view.preQuizId
+                        ? "Regenerate pre-quiz"
+                        : "Generate pre-quiz"
+                    }
+                    busyText="Generating…"
+                  />
+                </Button>
+                {prerequisites.length > 0 && ticked.size === 0 ? (
+                  <p className="field-hint mt-2">
+                    Tick at least one prerequisite to generate the quiz.
+                  </p>
+                ) : null}
+                {view.preQuizId ? (
+                  <Link
+                    href={`/lessons/${view.lesson.id}/quiz/pre`}
+                    className="btn-secondary mt-2 w-full"
+                  >
+                    Open current pre-quiz
+                  </Link>
+                ) : null}
+              </>
+            )}
           </Panel>
 
           {view.objectives.length > 0 ? (
