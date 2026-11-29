@@ -25,11 +25,7 @@ import { Meter } from "@/components/meter";
 import { MetricCard } from "@/components/metric-card";
 import { SectionHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
-import {
-  StatusChip,
-  difficultyTone,
-  verdictTone,
-} from "@/components/status-chip";
+import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
 import type { ResultsView } from "@/lib/schemas";
 
@@ -170,39 +166,9 @@ export function ResultsClient({ view }: { view: ResultsView }) {
           />
         ) : (
           <div>
-            <div className="border-border border-b px-4 py-4 sm:px-5">
+            <div className="px-4 py-4 sm:px-5">
               <DifficultyComparisonChart comparisons={view.comparisons} />
             </div>
-            <ul className="divide-border divide-y">
-              {view.comparisons.map((item) => (
-                <li
-                  key={item.predicted.conceptId}
-                  className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-                >
-                  <div className="min-w-0">
-                    <p className="text-foreground font-medium">
-                      {item.predicted.conceptName}
-                    </p>
-                    <p className="text-muted-foreground text-[13px] tabular-nums">
-                      Actual: {item.actual.wrong} of {item.actual.total} answers
-                      wrong
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2 sm:justify-end">
-                    <StatusChip
-                      label={`predicted ${item.predicted.bucket}`}
-                      count={`score ${item.predicted.score.toFixed(2)}`}
-                      tone={difficultyTone(item.predicted.bucket)}
-                    />
-                    <StatusChip
-                      label={item.verdict}
-                      count={`actual ${item.actual.bucket}`}
-                      tone={verdictTone(item.verdict)}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
           </div>
         )}
       </Panel>

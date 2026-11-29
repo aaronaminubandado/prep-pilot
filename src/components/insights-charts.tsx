@@ -145,6 +145,45 @@ export function ConceptMasteryChart({ stats }: { stats: ConceptStat[] }) {
   );
 }
 
+const VERDICT_LABEL: Record<DifficultyComparison["verdict"], string> = {
+  confirmed: "Confirmed",
+  missed: "Missed",
+  overestimated: "Overestimated",
+};
+
+type ComparisonRow = { name: string; detail: string };
+
+/** Objective name, with "3 of 4 wrong · Missed" under it. */
+function ComparisonTick({
+  x,
+  y,
+  payload,
+  rows,
+}: {
+  x: number | string;
+  y: number | string;
+  payload: { value: string };
+  rows: ComparisonRow[];
+}) {
+  const detail = rows.find((row) => row.name === payload.value)?.detail ?? "";
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text textAnchor="end" dy={-3} fill="var(--foreground)" fontSize={12}>
+        {payload.value}
+      </text>
+      <text
+        textAnchor="end"
+        dy={11}
+        fill="var(--muted-foreground)"
+        fontSize={11}
+        className="tabular-nums"
+      >
+        {detail}
+      </text>
+    </g>
+  );
+}
+
 export function DifficultyComparisonChart({
   comparisons,
 }: {
@@ -155,6 +194,7 @@ export function DifficultyComparisonChart({
   const data = comparisons.map((c) => ({
     name: shortLabel(c.predicted.conceptName, 32),
     fullName: c.predicted.conceptName,
+    detail: `${c.actual.wrong} of ${c.actual.total} wrong · ${VERDICT_LABEL[c.verdict]}`,
     predictedPct: Math.round(c.predicted.score * 100),
     actualPct: Math.round(c.actual.wrongRate * 100),
     wrong: c.actual.wrong,
@@ -211,8 +251,8 @@ export function DifficultyComparisonChart({
             <YAxis
               type="category"
               dataKey="name"
-              width={185}
-              tick={{ fill: "var(--foreground)", fontSize: 12 }}
+              width={200}
+              tick={(props) => <ComparisonTick {...props} rows={data} />}
               axisLine={false}
               tickLine={false}
             />
