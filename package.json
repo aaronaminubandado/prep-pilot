@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postinstall": "node -e \"process.env.DATABASE_URL??='postgresql://placeholder@localhost:5432/placeholder';require('node:child_process').execSync('prisma generate',{stdio:'inherit'})\"",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
