@@ -31,6 +31,7 @@ import {
   humanize,
   masteryTone,
   readinessTone,
+  toneGround,
   toneSolid,
 } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,9 @@ type GroupExerciseResult = {
   recapExercise: string;
   extendExercise: string;
 };
+
+/** How many predicted-difficulty objectives show. */
+const TOP_PREDICTED = 3;
 
 export function InsightsClient({ view }: { view: InsightsView }) {
   const router = useRouter();
@@ -232,6 +236,11 @@ export function InsightsClient({ view }: { view: InsightsView }) {
         : [],
     [selected, view.studentWrongAnswers],
   );
+
+  // The objectives most likely to be hard, highest score first.
+  const topPredicted = [...view.predicted]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, TOP_PREDICTED);
 
   const recommendationsLabel = view.recommendations
     ? stale
@@ -475,35 +484,57 @@ export function InsightsClient({ view }: { view: InsightsView }) {
 
         <Panel
           title="Predicted difficulty"
-          description="Objectives ranked by material risk and class prerequisite gaps"
+          description={
+            view.predicted.length > topPredicted.length
+              ? `Top ${topPredicted.length} of ${view.predicted.length} objectives, by material risk and class prerequisite gaps`
+              : "Objectives ranked by material risk and class prerequisite gaps"
+          }
           flush={view.predicted.length > 0}
         >
           {view.predicted.length === 0 ? (
             <EmptyState title="No predictions yet" />
           ) : (
             <ul className="divide-border divide-y">
-              {view.predicted.map((item) => (
-                <li key={item.conceptId}>
-                  <ListRow
-                    trailing={
-                      <StatusChip
-                        label={item.bucket}
-                        count={`score ${item.score.toFixed(2)}`}
-                        tone={difficultyTone(item.bucket)}
-                      />
-                    }
-                  >
-                    <p className="text-foreground font-medium">
-                      {item.conceptName}
-                    </p>
-                    {item.sections.length > 0 ? (
-                      <p className="text-muted-foreground text-[13px]">
-                        Taught in {item.sections.map((s) => s.title).join(", ")}
+              {topPredicted.map((item) => {
+                const taughtIn = item.sections.map((s) => s.title).join(", ");
+                return (
+                  <li key={item.conceptId}>
+                    <ListRow
+                      trailing={
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs leading-4 font-medium",
+                            toneGround[difficultyTone(item.bucket)],
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "size-1.5 rounded-full",
+                              toneSolid[difficultyTone(item.bucket)],
+                            )}
+                            aria-hidden
+                          />
+                          <span className="first-letter:uppercase">
+                            {item.bucket}
+                          </span>
+                        </span>
+                      }
+                    >
+                      <p className="text-foreground font-medium">
+                        {item.conceptName}
                       </p>
-                    ) : null}
-                  </ListRow>
-                </li>
-              ))}
+                      {taughtIn ? (
+                        <p
+                          className="text-muted-foreground truncate text-[13px]"
+                          title={`Taught in ${taughtIn}`}
+                        >
+                          Taught in {taughtIn}
+                        </p>
+                      ) : null}
+                    </ListRow>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Panel>
