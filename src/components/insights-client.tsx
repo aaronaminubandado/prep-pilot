@@ -22,6 +22,7 @@ import { ConceptMasteryChart } from "@/components/insights-charts";
 import { ListRow } from "@/components/list-row";
 import { Meter } from "@/components/meter";
 import { MetricCard } from "@/components/metric-card";
+import { MisconceptionList } from "@/components/misconception-list";
 import { SectionHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
 import {
@@ -711,22 +712,7 @@ export function InsightsClient({ view }: { view: InsightsView }) {
               hint="They appear once students pick a wrong option."
             />
           ) : (
-            <ul className="space-y-5">
-              {view.misconceptions.map((item) => (
-                <li key={`${item.questionId}-${item.label}`}>
-                  <Meter
-                    label={item.label}
-                    value={item.count}
-                    total={item.answered}
-                    unit="chose this"
-                    tone="developing"
-                  />
-                  <p className="text-muted-foreground mt-1.5 text-[13px]">
-                    {item.conceptName} · {item.questionPrompt}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <MisconceptionList items={view.misconceptions} />
           )}
         </Panel>
       </div>
