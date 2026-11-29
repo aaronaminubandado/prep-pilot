@@ -4,16 +4,19 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Rectangle,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
+  type BarShapeProps,
 } from "recharts";
 import type {
   ConceptStat,
   DifficultyComparison,
   PrePostChange,
 } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
 
 type TooltipEntry = {
   payload?: Record<string, unknown>;
@@ -299,23 +302,103 @@ export function DifficultyComparisonChart({
   );
 }
 
+type ShiftDirection = "reduced" | "increased" | "unchanged";
+
+/** How the post-quiz bar is coloured, and what it is called. */
+const SHIFT: Record<
+  ShiftDirection,
+  { label: string; fill: string; swatch: string; text: string }
+> = {
+  reduced: {
+    label: "Gaps reduced",
+    fill: "var(--status-secure-solid)",
+    swatch: "bg-status-secure-solid",
+    text: "text-status-secure-foreground",
+  },
+  increased: {
+    label: "Gaps increased",
+    fill: "var(--status-gap-solid)",
+    swatch: "bg-status-gap-solid",
+    text: "text-status-gap-foreground",
+  },
+  unchanged: {
+    label: "No change",
+    fill: "var(--status-low-solid)",
+    swatch: "bg-status-low-solid",
+    text: "text-muted-foreground",
+  },
+};
+
+type ShiftRow = {
+  name: string;
+  line2: string;
+  direction: ShiftDirection;
+};
+
+/** Prerequisite name, then "1 of 2 → 2 of 2", then the direction. */
+function ShiftTick({
+  x,
+  y,
+  payload,
+  rows,
+}: {
+  x: number | string;
+  y: number | string;
+  payload: { value: string };
+  rows: ShiftRow[];
+}) {
+  const row = rows.find((item) => item.name === payload.value);
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text textAnchor="end" dy={-10} fill="var(--foreground)" fontSize={12}>
+        {payload.value}
+      </text>
+      <text
+        textAnchor="end"
+        dy={4}
+        fill="var(--muted-foreground)"
+        fontSize={11}
+        className="tabular-nums"
+      >
+        {row?.line2}
+      </text>
+      {row ? (
+        <text
+          textAnchor="end"
+          dy={18}
+          fontSize={11}
+          fontWeight={600}
+          className={SHIFT[row.direction].text}
+          fill="currentColor"
+        >
+          {SHIFT[row.direction].label}
+        </text>
+      ) : null}
+    </g>
+  );
+}
+
 export function PrePostShiftChart({ changes }: { changes: PrePostChange[] }) {
   if (changes.length === 0) return null;
 
   const data = changes.map((item) => {
-    const prePct =
-      item.pre.answered > 0
-        ? Math.round((item.pre.gap / item.pre.answered) * 100)
-        : 0;
-    const postPct =
-      item.post.answered > 0
-        ? Math.round((item.post.gap / item.post.answered) * 100)
-        : 0;
+    const preRate =
+      item.pre.answered > 0 ? item.pre.gap / item.pre.answered : 0;
+    const postRate =
+      item.post.answered > 0 ? item.post.gap / item.post.answered : 0;
+    const direction: ShiftDirection =
+      postRate > preRate
+        ? "increased"
+        : postRate < preRate
+          ? "reduced"
+          : "unchanged";
     return {
       name: shortLabel(item.conceptName, 20),
       fullName: item.conceptName,
-      prePct,
-      postPct,
+      line2: `${item.pre.gap} of ${item.pre.answered} → ${item.post.gap} of ${item.post.answered}`,
+      prePct: Math.round(preRate * 100),
+      postPct: Math.round(postRate * 100),
+      direction,
       preGap: item.pre.gap,
       preAnswered: item.pre.answered,
       postGap: item.post.gap,
@@ -323,7 +406,10 @@ export function PrePostShiftChart({ changes }: { changes: PrePostChange[] }) {
     };
   });
 
-  const height = Math.max(180, data.length * 58 + 40);
+  const height = Math.max(190, data.length * 68 + 40);
+  const directions = (["reduced", "increased", "unchanged"] as const).filter(
+    (direction) => data.some((row) => row.direction === direction),
+  );
 
   return (
     <div className="space-y-3">
@@ -335,13 +421,15 @@ export function PrePostShiftChart({ changes }: { changes: PrePostChange[] }) {
           />
           Pre-quiz gap rate (%)
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            className="bg-status-secure-solid size-2.5 rounded-sm"
-            aria-hidden
-          />
-          Post-quiz gap rate (%)
-        </span>
+        {directions.map((direction) => (
+          <span key={direction} className="inline-flex items-center gap-1.5">
+            <span
+              className={cn("size-2.5 rounded-sm", SHIFT[direction].swatch)}
+              aria-hidden
+            />
+            Post-quiz: {SHIFT[direction].label.toLowerCase()}
+          </span>
+        ))}
       </div>
 
       <div style={{ width: "100%", height }}>
@@ -373,8 +461,8 @@ export function PrePostShiftChart({ changes }: { changes: PrePostChange[] }) {
             <YAxis
               type="category"
               dataKey="name"
-              width={136}
-              tick={{ fill: "var(--foreground)", fontSize: 12 }}
+              width={150}
+              tick={(props) => <ShiftTick {...props} rows={data} />}
               axisLine={false}
               tickLine={false}
             />
@@ -395,7 +483,9 @@ export function PrePostShiftChart({ changes }: { changes: PrePostChange[] }) {
                       Pre-quiz gaps: {row.preGap} of {row.preAnswered} (
                       {row.prePct}%)
                     </p>
-                    <p className="text-status-secure-foreground tabular-nums">
+                    <p
+                      className={cn("tabular-nums", SHIFT[row.direction].text)}
+                    >
                       Post-quiz gaps: {row.postGap} of {row.postAnswered} (
                       {row.postPct}%)
                     </p>
@@ -413,8 +503,21 @@ export function PrePostShiftChart({ changes }: { changes: PrePostChange[] }) {
             />
             <Bar
               dataKey="postPct"
-              fill="var(--status-secure-solid)"
               radius={[0, 4, 4, 0]}
+              shape={(props: BarShapeProps) => {
+                const { x, y, width, height, radius } = props;
+                const row = props.payload as (typeof data)[number] | undefined;
+                return (
+                  <Rectangle
+                    x={x}
+                    y={y}
+                    width={width}
+                    height={height}
+                    radius={radius}
+                    fill={SHIFT[row?.direction ?? "unchanged"].fill}
+                  />
+                );
+              }}
             />
           </BarChart>
         </ResponsiveContainer>

@@ -21,12 +21,10 @@ import {
   DifficultyComparisonChart,
   PrePostShiftChart,
 } from "@/components/insights-charts";
-import { Meter } from "@/components/meter";
 import { MetricCard } from "@/components/metric-card";
 import { MisconceptionList } from "@/components/misconception-list";
 import { SectionHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
-import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
 import type { ResultsView } from "@/lib/schemas";
 
@@ -185,60 +183,7 @@ export function ResultsClient({ view }: { view: ResultsView }) {
               hint="Prerequisites retested in the post-quiz appear here."
             />
           ) : (
-            <div className="space-y-6">
-              <PrePostShiftChart changes={view.prePostChanges} />
-              <ul className="border-border space-y-5 border-t pt-5">
-                {view.prePostChanges.map((item) => {
-                  const preRate =
-                    item.pre.answered > 0
-                      ? Math.round((item.pre.gap / item.pre.answered) * 100)
-                      : 0;
-                  const postRate =
-                    item.post.answered > 0
-                      ? Math.round((item.post.gap / item.post.answered) * 100)
-                      : 0;
-                  const shift = postRate - preRate;
-                  return (
-                    <li key={item.conceptId}>
-                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-foreground font-medium">
-                          {item.conceptName}
-                        </p>
-                        <StatusChip
-                          label={shift <= 0 ? "Gaps reduced" : "Gaps increased"}
-                          count={`${item.pre.gap} of ${item.pre.answered} → ${item.post.gap} of ${item.post.answered}`}
-                          tone={shift <= 0 ? "secure" : "gap"}
-                        />
-                      </div>
-                      <div className="space-y-2.5">
-                        <Meter
-                          label={
-                            <span className="text-muted-foreground font-normal">
-                              Pre-quiz gaps
-                            </span>
-                          }
-                          value={item.pre.gap}
-                          total={item.pre.answered}
-                          unit="students"
-                          tone="low"
-                        />
-                        <Meter
-                          label={
-                            <span className="text-muted-foreground font-normal">
-                              Post-quiz gaps
-                            </span>
-                          }
-                          value={item.post.gap}
-                          total={item.post.answered}
-                          unit="students"
-                          tone={shift <= 0 ? "secure" : "gap"}
-                        />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <PrePostShiftChart changes={view.prePostChanges} />
           )}
         </Panel>
 
